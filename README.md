@@ -22,13 +22,17 @@ arquivo `.txt` do banco de produtos e salve.
 Com Python 3.11 ou superior instalado, abra o PowerShell na pasta do projeto:
 
 ```powershell
-py -m pip install -r requirements-build.txt
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements-build.txt
 .\build_windows.bat
 ```
 
-O executável será gerado em `dist\AuditoriaMagazan.exe`. Para distribuir
-permanentemente, compacte o arquivo em um ZIP ou anexe-o a uma Release do
-GitHub.
+O script `build_windows.bat` também cria `.venv` automaticamente se ela ainda
+não existir e instala as dependências dentro dela. O executável será gerado em
+`dist\AuditoriaMagazan.exe`. Para distribuir permanentemente, compacte o
+arquivo em um ZIP ou anexe-o a uma Release do GitHub.
 
 ## Banco de produtos
 
@@ -54,6 +58,10 @@ ponto e vírgula e quantidades com vírgula decimal.
 Configurações, bipagens e relatório ficam em
 `%USERPROFILE%\.auditoria_magazan\` no computador local. Esses dados não são
 incluídos no repositório.
+
+Se o caminho do banco salvo vier de outro computador ou não existir, o programa
+abrirá **CONFIGURAÇÕES** para selecionar o arquivo TXT disponível neste
+computador.
 
 Se o Windows ou antivírus avisar sobre o executável, permita a execução apenas
 se confiar na origem do aplicativo.

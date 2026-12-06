@@ -11,11 +11,17 @@ Para executar em outro computador Windows:
 
 Para compilar a partir do codigo com Python 3.11 ou superior:
 
-  py -m pip install -r requirements-build.txt
+  py -m venv .venv
+  .\.venv\Scripts\Activate.ps1
+  python -m pip install -r requirements-build.txt
   .\build_windows.bat
 
-O executavel sera criado em dist\AuditoriaMagazan.exe. Consulte README.md para
+O build_windows.bat tambem cria a .venv se ela nao existir. O executavel sera
+criado em dist\AuditoriaMagazan.exe. Consulte README.md para
 detalhes sobre o formato do banco, a compilacao e os recursos do aplicativo.
+
+Se o banco salvo nao existir neste computador, CONFIGURACOES sera aberta para
+selecionar o arquivo TXT disponivel.
 
 Os dados locais ficam em:
   %USERPROFILE%\.auditoria_magazan\

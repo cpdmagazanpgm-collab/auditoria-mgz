@@ -319,6 +319,7 @@ class AuditoriaApp:
         self.scans: list[dict[str, object]] = []
         self.report: list[dict[str, object]] = []
         self.products: list[dict[str, object]] = []
+        self.bank_load_error = ""
         self.bank_dirty = False
         self.undo_stack: list[tuple[str, dict[str, object]]] = []
         self.redo_stack: list[tuple[str, dict[str, object]]] = []
@@ -353,6 +354,11 @@ class AuditoriaApp:
         self._load_configured_bank()
         self._build_shell()
         self.show_home()
+        if self.bank_load_error:
+            self.show_config()
+            message = f"Banco não encontrado: {self.bank_load_error}. Selecione o TXT atual e salve."
+            self.config_status.set(message)
+            self.status.set(message)
         self.update_history_buttons()
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
@@ -1163,6 +1169,7 @@ class AuditoriaApp:
         def mutate() -> None:
             self.config = {"banco_txt": path_text, "loja": store}
             self.products = products
+            self.bank_load_error = ""
             self.bank_dirty = False
 
         if self._apply("configurações alteradas", mutate):
@@ -1174,11 +1181,15 @@ class AuditoriaApp:
         path_text = str(self.config.get("banco_txt") or "")
         if not path_text:
             return
+        path = Path(path_text)
+        if not path.is_file():
+            self.bank_load_error = path_text
+            return
         try:
-            self.products = parse_bank_text(read_text_file(Path(path_text)))
+            self.products = parse_bank_text(read_text_file(path))
         except (OSError, UnicodeError) as error:
             self.products = []
-            messagebox.showerror("Erro ao carregar banco", str(error), parent=self.root)
+            self.bank_load_error = f"{path_text}: {error}"
 
     def clear_data(self) -> None:
         if not messagebox.askyesno(

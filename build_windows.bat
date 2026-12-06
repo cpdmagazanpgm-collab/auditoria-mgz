@@ -2,10 +2,13 @@
 setlocal
 cd /d "%~dp0"
 
-py -m pip install -r requirements-build.txt
+if not exist ".venv\Scripts\python.exe" py -m venv .venv
 if errorlevel 1 exit /b 1
 
-py -m PyInstaller --noconfirm --clean --onefile --windowed ^
+".venv\Scripts\python.exe" -m pip install -r requirements-build.txt
+if errorlevel 1 exit /b 1
+
+".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --exclude-module numpy --exclude-module PIL --exclude-module reportlab.graphics ^
   --name AuditoriaMagazan auditoria_magazan.py
 if errorlevel 1 exit /b 1
