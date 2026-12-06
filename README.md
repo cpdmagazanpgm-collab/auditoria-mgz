@@ -1,71 +1,59 @@
 # Auditoria Magazan
 
-Aplicativo para conferência de produtos da Loja 36 - Paragominas. Esta versão
-é distribuída como um aplicativo Windows (`.exe`) e seus arquivos auxiliares.
+Aplicativo Windows para bipagem de produtos e conferência com o banco RMS.
+A versão atual usa Python e Tkinter; o computador que apenas executa o
+aplicativo não precisa ter Python instalado.
 
-## Executar em outro computador (Windows)
+## Baixar e executar no Windows
 
-O executável e alguns arquivos auxiliares são armazenados no Git LFS. Por isso,
-instale o Git e o Git LFS e clone o repositório pelos comandos abaixo. Não use
-apenas **Code > Download ZIP**: o ZIP pode não conter os binários reais do LFS.
+O GitHub Actions compila o aplicativo para Windows. Depois que a execução
+**Build Windows app** terminar com sucesso:
 
-1. Abra o PowerShell e instale o Git e o Git LFS:
+1. Abra a aba **Actions** do repositório e selecione a execução mais recente.
+2. Na seção **Artifacts**, baixe `AuditoriaMagazan-Windows`.
+3. Extraia o ZIP e execute `AuditoriaMagazan.exe`.
 
-   ```powershell
-   winget install --id Git.Git -e
-   winget install --id GitHub.GitLFS -e
-   ```
+O artefato fica disponível por 30 dias. Não mova arquivos internos para fora
+da pasta extraída. Na primeira execução, abra **CONFIGURAÇÕES**, selecione o
+arquivo `.txt` do banco de produtos e salve.
 
-2. Feche e abra novamente o PowerShell. Configure o Git LFS e baixe o projeto:
+## Gerar o executável localmente
 
-   ```powershell
-   git lfs install
-   git clone https://github.com/cpdmagazanpgm-collab/auditoria-mgz.git
-   Set-Location auditoria-mgz
-   git lfs pull
-   ```
+Com Python 3.11 ou superior instalado, abra o PowerShell na pasta do projeto:
 
-3. Inicie o programa a partir da pasta clonada:
-
-   ```powershell
-   .\AuditoriaMagazan.exe
-   ```
-
-   Mantenha juntos o `.exe`, os arquivos auxiliares e as pastas `resources` e
-   `locales`. Não copie nem mova somente o executável.
-
-## Configuração inicial
-
-Na primeira execução, abra **CONFIGURAÇÕES**, selecione o arquivo `.txt` do
-banco de produtos, ajuste o nome da loja se necessário e salve.
-
-O banco deve ter uma linha por produto, com os campos separados por `|`, na
-ordem:
-
-```text
-EAN | Código | Descrição | Quantidade
+```powershell
+py -m pip install -r requirements-build.txt
+.\build_windows.bat
 ```
 
-Exemplo:
+O executável será gerado em `dist\AuditoriaMagazan.exe`. Para distribuir
+permanentemente, compacte o arquivo em um ZIP ou anexe-o a uma Release do
+GitHub.
+
+## Banco de produtos
+
+O arquivo TXT deve ter uma linha por produto. Os campos são separados por `|`
+e seguem a ordem EAN, código, descrição e quantidade:
 
 ```text
-7891529286357| |3467797-6| |KIT REL ACO ANALOG FEM LINCE DOUR| |    1,000
+EAN|Código|Descrição|Quantidade
+7891529286357|3467797-6|KIT REL ACO ANALOG FEM LINCE DOUR|1,000
 ```
 
-As configurações, bipagens e o último relatório ficam em
-`%USERPROFILE%\.auditoria_magazan\` no computador onde o programa é executado.
-Esses dados não são sincronizados pelo Git.
+O aplicativo também aceita arquivos RMS com campos vazios, tabulações,
+ponto e vírgula e quantidades com vírgula decimal.
 
-## Problemas comuns
+## Recursos
 
-- **O Git LFS não é reconhecido:** feche e reabra o terminal depois de instalar
-  o Git LFS. Depois execute `git lfs install` e `git lfs pull` dentro da pasta
-  clonada.
-- **O executável não abre ou faltam arquivos:** confirme que clonou o
-  repositório com Git LFS e que está iniciando o programa na pasta completa.
-- **Aviso do Windows ou antivírus:** o executável pode ser sinalizado por não
-  ter assinatura digital. Só permita a execução se confiar na origem do
-  aplicativo.
+- Bipagem individual ou de vários códigos colados, com busca e ajuste de quantidade.
+- Conferência com classificação **OK**, **FALTA**, **SOBRA** e **NÃO BIPADO**.
+- Consulta, inclusão, edição e exclusão de produtos do banco.
+- Filtros e pesquisa no relatório; exportação em PDF, CSV ou TXT e impressão.
+- Desfazer/refazer as últimas ações.
 
-Para mais detalhes sobre os recursos do aplicativo e atalhos, consulte
-[LEIA-ME.txt](LEIA-ME.txt).
+Configurações, bipagens e relatório ficam em
+`%USERPROFILE%\.auditoria_magazan\` no computador local. Esses dados não são
+incluídos no repositório.
+
+Se o Windows ou antivírus avisar sobre o executável, permita a execução apenas
+se confiar na origem do aplicativo.

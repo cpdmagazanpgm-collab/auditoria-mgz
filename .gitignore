@@ -1,5 +1,20 @@
-# Dependências e saídas de build
+# Dependências e saídas de build Python/Electron
 node_modules/
-dist/
 out/
 *.log
+build/
+__pycache__/
+*.py[cod]
+*.spec
+dist/
+
+# Pacote Electron legado, mantido apenas localmente
+/*.exe
+/*.dll
+/*.pak
+/*.bin
+/*.dat
+/locales/
+/vk_swiftshader_icd.json
+/LICENSE.electron.txt
+/LICENSES.chromium.html

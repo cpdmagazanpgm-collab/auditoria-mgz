@@ -1,57 +1,21 @@
-================================================================
-  AUDITORIA MAGAZAN - Versão .exe (Electron) - LOJA 36 PARAGOMINAS
-================================================================
+AUDITORIA MAGAZAN - Versao Python
+================================
 
-COMO EXECUTAR
--------------
-1) Descompacte o ZIP inteiro em uma pasta qualquer (ex.: C:\AuditoriaMagazan)
-   IMPORTANTE: NÃO mova só o .exe — ele PRECISA de todos os arquivos e
-   pastas que estão ao lado (DLLs, resources, locales, etc.) para funcionar.
+Para executar em outro computador Windows:
 
-2) Dê duplo-clique em  AuditoriaMagazan.exe
+1. Abra Actions no repositorio do GitHub e selecione a execucao mais recente
+   de "Build Windows app".
+2. Baixe o artefato AuditoriaMagazan-Windows, extraia o ZIP e execute
+   AuditoriaMagazan.exe.
+3. Na primeira execucao, abra CONFIGURACOES, selecione o banco TXT e salve.
 
-3) Na primeira execução:
-   - Clique em CONFIGURAÇÕES
-   - Selecione o arquivo .txt do banco de produtos
-   - Ajuste o nome da loja se quiser
-   - Clique em SALVAR CONFIGURAÇÕES
+Para compilar a partir do codigo com Python 3.11 ou superior:
 
-O que o app faz
----------------
-- COLETAR PRODUTOS ...... tela de bipagem (EAN ou código interno).
-                          Soma automaticamente a quantidade por produto.
-- GERAR CONFERÊNCIA ..... compara o que foi bipado com o banco (RMS)
-                          e gera o relatório (OK / FALTA / SOBRA / não bipado).
-- ABRIR RELATÓRIO ....... exibe a tabela com filtros SOBRA / FALTA / TODOS,
-                          permite IMPRIMIR e SALVAR em .txt ou .csv.
-- BANCO DE PRODUTOS ..... visualiza o banco carregado.
-- CONFIGURAÇÕES ......... define o arquivo do banco e o nome da loja.
-- LIMPAR ................ zera bipagens e relatório (mantém o banco).
+  py -m pip install -r requirements-build.txt
+  .\build_windows.bat
 
-Formato do banco (.txt)
------------------------
-Uma linha por produto, separada por | (pipe). Aceita colunas vazias e
-padding de espaços (formato real do RMS):
+O executavel sera criado em dist\AuditoriaMagazan.exe. Consulte README.md para
+detalhes sobre o formato do banco, a compilacao e os recursos do aplicativo.
 
-  7891529286357| |3467797-6| |KIT REL ACO ANALOG FEM LINCE DOUR| |    1,000
-  7891529286470| |3467803-4| |KIT REL ACO ANALOG FEM LINCE DOUR| |    2,000
-
-Ordem: EAN | Código | Descrição | Quantidade
-
-Onde ficam os dados
--------------------
-%USERPROFILE%\.auditoria_magazan\   (na pasta do usuário Windows)
-  - config.json     (caminho do banco e nome da loja)
-  - bipados.json    (bipagens em andamento)
-  - relatorio.json  (última conferência gerada)
-
-Atalhos
--------
-- ENTER no campo de bipagem = registra a bipagem
-- Clique no X vermelho na linha da tabela = remove aquele produto
-
-Suporte
--------
-Se o antivírus reclamar do .exe (por ele ser um Electron sem assinatura),
-pode ser necessário permitir a execução manualmente.
-================================================================
+Os dados locais ficam em:
+  %USERPROFILE%\.auditoria_magazan\
