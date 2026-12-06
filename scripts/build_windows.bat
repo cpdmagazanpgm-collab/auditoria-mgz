@@ -1,6 +1,6 @@
 @echo off
 setlocal
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 if not exist ".venv\Scripts\python.exe" py -m venv .venv
 if errorlevel 1 exit /b 1
@@ -10,7 +10,7 @@ if errorlevel 1 exit /b 1
 
 ".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --exclude-module numpy --exclude-module PIL --exclude-module reportlab.graphics ^
-  --name AuditoriaMagazan auditoria_magazan.py
+  --name AuditoriaMagazan src\auditoria_magazan.py
 if errorlevel 1 exit /b 1
 
 echo.

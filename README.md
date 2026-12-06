@@ -26,13 +26,13 @@ py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements-build.txt
-.\build_windows.bat
+.\scripts\build_windows.bat
 ```
 
-O script `build_windows.bat` também cria `.venv` automaticamente se ela ainda
-não existir e instala as dependências dentro dela. O executável será gerado em
-`dist\AuditoriaMagazan.exe`. Para distribuir permanentemente, compacte o
-arquivo em um ZIP ou anexe-o a uma Release do GitHub.
+O script `scripts\build_windows.bat` também cria `.venv` automaticamente se
+ela ainda não existir e instala as dependências dentro dela. O executável será
+gerado em `dist\AuditoriaMagazan.exe`. Para distribuir permanentemente,
+compacte o arquivo em um ZIP ou anexe-o a uma Release do GitHub.
 
 ## Banco de produtos
 
@@ -65,3 +65,13 @@ computador.
 
 Se o Windows ou antivírus avisar sobre o executável, permita a execução apenas
 se confiar na origem do aplicativo.
+
+## Organização do projeto
+
+- `src\`: código-fonte Python.
+- `tests\`: testes automatizados.
+- `scripts\`: scripts locais de build.
+- `.github\workflows\`: build automático do executável.
+- `docs\`: documentação complementar.
+- `legacy\electron-runtime\`: código-fonte antigo do Electron e, quando
+  presentes, binários locais ignorados pelo Git.

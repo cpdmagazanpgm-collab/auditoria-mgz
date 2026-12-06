@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from auditoria_magazan import (
+from src.auditoria_magazan import (
     AuditoriaApp,
     aggregate_scans,
     find_product,

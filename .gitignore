@@ -1,4 +1,4 @@
-# Dependências e saídas de build Python/Electron
+# Dependências e saídas de build
 node_modules/
 out/
 *.log
@@ -9,13 +9,13 @@ __pycache__/
 *.spec
 dist/
 
-# Pacote Electron legado, mantido apenas localmente
-/*.exe
-/*.dll
-/*.pak
-/*.bin
-/*.dat
-/locales/
-/vk_swiftshader_icd.json
-/LICENSE.electron.txt
-/LICENSES.chromium.html
+# Runtime Electron antigo, preservado apenas neste computador
+/legacy/electron-runtime/*.exe
+/legacy/electron-runtime/*.dll
+/legacy/electron-runtime/*.pak
+/legacy/electron-runtime/*.bin
+/legacy/electron-runtime/*.dat
+/legacy/electron-runtime/locales/
+/legacy/electron-runtime/vk_swiftshader_icd.json
+/legacy/electron-runtime/LICENSE.electron.txt
+/legacy/electron-runtime/LICENSES.chromium.html
