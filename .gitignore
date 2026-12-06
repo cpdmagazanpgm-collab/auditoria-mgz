@@ -1,0 +1,16 @@
+# Binários do Electron (build empacotado)
+*.exe
+*.dll
+*.pak
+*.bin
+*.dat
+locales/
+vk_swiftshader_icd.json
+LICENSE.electron.txt
+LICENSES.chromium.html
+
+# Dependências e saídas de build
+node_modules/
+dist/
+out/
+*.log

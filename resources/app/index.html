@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Auditoria Magazan</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Cabeçalho -->
+<header class="topo">
+  <div class="topo-inner">
+    <div class="logo-wrap">
+      <span class="logo-a">MAGA</span><span class="logo-z">Z</span><span class="logo-a">AN</span>
+    </div>
+    <div class="loja" id="loja-nome">LOJA 36 - PARAGOMINAS</div>
+  </div>
+</header>
+
+<!-- Menu -->
+<nav class="menu">
+  <div class="menu-esq">
+    <button class="btn-menu" data-tela="coletar">
+      <div class="btn-icon"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div><div class="btn-lbl">COLETAR<br>PRODUTOS</div>
+    </button>
+    <button class="btn-menu" id="btn-conferir">
+      <div class="btn-icon"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div class="btn-lbl">GERAR<br>CONFERÊNCIA</div>
+    </button>
+    <button class="btn-menu" data-tela="relatorio">
+      <div class="btn-icon"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="8" y1="9" x2="10" y2="9"/></svg></div><div class="btn-lbl">ABRIR<br>RELATÓRIO</div>
+    </button>
+    <button class="btn-menu" data-tela="banco">
+      <div class="btn-icon"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div><div class="btn-lbl">BANCO DE<br>PRODUTOS</div>
+    </button>
+  </div>
+  <div class="menu-dir">
+    <button class="btn-menu" id="btn-desfazer" disabled>
+      <div class="btn-icon"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6.7 3L3 13"/></svg></div><div class="btn-lbl">DESFAZER</div>
+    </button>
+    <button class="btn-menu" id="btn-refazer" disabled>
+      <div class="btn-icon"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6.7 3L21 13"/></svg></div><div class="btn-lbl">REFAZER</div>
+    </button>
+    <button class="btn-menu" id="btn-limpar">
+      <div class="btn-icon btn-blue"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13l-6.5 6.5a3.54 3.54 0 0 1-5-5L14 8"/><path d="M17.5 15.5L21 12l-5-5-3.5 3.5"/><path d="M3 22l4-1 1-4"/></svg></div><div class="btn-lbl">LIMPAR</div>
+    </button>
+    <button class="btn-menu" data-tela="config">
+      <div class="btn-icon"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div class="btn-lbl">CONFIGURAÇÕES</div>
+    </button>
+  </div>
+</nav>
+
+<!-- Conteúdo -->
+<main id="app"></main>
+
+<!-- Templates de tela -->
+<template id="tpl-home">
+  <div class="home">
+    <h1>Bem-vindo à <b>Auditoria Magazan</b></h1>
+    <div class="cards">
+      <div class="card"><span class="num" id="card-banco">0</span><span class="lbl">Produtos no banco</span></div>
+      <div class="card"><span class="num" id="card-bip">0</span><span class="lbl">Bipagens</span></div>
+      <div class="card"><span class="num" id="card-rel">0</span><span class="lbl">Itens na conferência</span></div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-coletar">
+  <div class="pg-coletar">
+    <div class="sub-bar">
+      <button class="btn-sub" data-tela="home"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> VOLTAR</button>
+      <button class="btn-sub" id="btn-ultimo"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg> ÚLTIMO</button>
+      <button class="btn-sub btn-red" id="btn-excluir-bip-selecionados" disabled><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg> APAGAR SELECIONADOS</button>
+      <div class="coleta-search">
+        <span class="coleta-search-icon"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input type="text" id="inp-search-bip" autocomplete="off"
+               placeholder="Localizar bipado por EAN, código ou descrição...">
+        <button class="btn-clear-coleta" id="btn-clear-bip" title="Limpar localização"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <span id="bip-contador" class="bip-contador"></span>
+      <div class="bip-input">
+        <label>Bipar (EAN ou Código):</label>
+        <input type="text" id="inp-bip" autocomplete="off" placeholder="Bipe ou cole vários..." title="Aceita código com ou sem o hífen. Cole vários códigos (um por linha ou separados por espaço) para lançar todos de uma vez.">
+        <label>Qtd:</label>
+        <input type="number" id="inp-qtd" value="1" min="1">
+        <span id="bip-status"></span>
+      </div>
+    </div>
+    <div class="tabela-wrap">
+      <table class="tab-bip">
+        <thead><tr><th class="col-select"><input type="checkbox" id="chk-bip-all" title="Selecionar itens visíveis"></th><th>EAN</th><th>DESCRIÇÃO</th><th>QTD</th><th></th></tr></thead>
+        <tbody id="tbody-bip"></tbody>
+      </table>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-relatorio">
+  <div class="pg-rel">
+    <div class="sub-bar">
+      <button class="btn-sub" data-tela="home"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> VOLTAR</button>
+      <button class="btn-sub" id="btn-imprimir"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> IMPRIMIR</button>
+      <button class="btn-sub btn-red" id="btn-salvar-rel"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> SALVAR</button>
+      <span class="filtros-wrap">
+        <button class="btn-sub btn-orange"     data-filtro="sobra"><span class="dot-ico"></span> SOBRA</button>
+        <button class="btn-sub btn-red-status" data-filtro="falta"><span class="dot-ico"></span> FALTA</button>
+        <button class="btn-sub btn-green"      data-filtro="ok"><span class="dot-ico"></span> OK</button>
+        <button class="btn-sub"                data-filtro="não bipado"><span class="dot-ico"></span> NÃO BIPADO</button>
+        <button class="btn-sub"                data-filtro="todos"><span class="dot-ico"></span> TODOS</button>
+      </span>
+      <span class="data-atual" id="data-atual"></span>
+    </div>
+    <div class="search-bar">
+      <div class="search-input-wrap">
+        <span class="search-icon"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input type="text" id="inp-search-rel" autocomplete="off"
+               placeholder="Pesquisar por EAN, código, descrição ou observação... (Ctrl+F)">
+        <button class="btn-clear-search" id="btn-clear-search" title="Limpar pesquisa"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <span class="search-hint">Atalho: <kbd>Ctrl</kbd>+<kbd>F</kbd> para pesquisar • <kbd>Esc</kbd> para limpar</span>
+    </div>
+    <div class="rel-summary" id="rel-summary"></div>
+    <h2 class="titulo-rel">AUDITORIA PARAGOMINAS <small id="rel-contador"></small></h2>
+    <div class="tabela-wrap">
+      <table class="tab-rel">
+        <thead><tr>
+          <th>Código</th><th>EAN</th><th>Descrição</th>
+          <th>Qtd. Digt</th><th>Qtd. RMS</th><th>Divergência</th>
+          <th>Status</th><th>OBS.:</th>
+        </tr></thead>
+        <tbody id="tbody-rel"></tbody>
+      </table>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-banco">
+  <div class="pg-banco">
+    <div class="sub-bar">
+      <button class="btn-sub" data-tela="home"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> VOLTAR</button>
+      <button class="btn-sub btn-green" id="btn-add-produto"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> ADICIONAR PRODUTO</button>
+      <button class="btn-sub btn-red" id="btn-salvar-banco"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> SALVAR ALTERAÇÕES</button>
+      <button class="btn-sub btn-red" id="btn-excluir-selecionados" disabled><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg> APAGAR SELECIONADOS</button>
+      <div class="banco-search">
+        <span class="banco-search-icon"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input type="text" id="inp-search-banco" autocomplete="off" placeholder="Pesquisar EAN, código ou descrição...">
+      </div>
+      <span id="banco-info"></span>
+    </div>
+    <div class="tabela-wrap">
+      <table class="tab-banco">
+        <thead><tr><th class="col-select"><input type="checkbox" id="chk-banco-all" title="Selecionar itens visíveis"></th><th>EAN</th><th>Código</th><th>Descrição</th><th>Qtd RMS</th><th>Ações</th></tr></thead>
+        <tbody id="tbody-banco"></tbody>
+      </table>
+    </div>
+  </div>
+</template>
+
+<!-- Modal de edição/adição de produto -->
+<template id="tpl-modal-produto">
+  <div class="modal-overlay" id="modal-produto">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-titulo">Editar produto</h3>
+        <button class="modal-close" id="modal-close"><svg class="svg-ico-sub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-field">
+          <label>EAN</label>
+          <input type="text" id="modal-ean" autocomplete="off">
+        </div>
+        <div class="modal-field">
+          <label>Código</label>
+          <input type="text" id="modal-codigo" autocomplete="off">
+        </div>
+        <div class="modal-field">
+          <label>Descrição</label>
+          <input type="text" id="modal-descricao" autocomplete="off">
+        </div>
+        <div class="modal-field">
+          <label>Qtd RMS</label>
+          <input type="number" id="modal-qtd" value="0" min="0">
+        </div>
+        <p class="modal-hint" id="modal-hint"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-sub" id="modal-cancelar">CANCELAR</button>
+        <button class="btn-sub btn-green" id="modal-salvar">SALVAR</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-config">
+  <div class="pg-config">
+    <h2>CONFIGURAÇÕES</h2>
+    <div class="cfg-linha">
+      <label>Arquivo do banco de produtos (.txt):</label>
+      <p class="cfg-hint">Formato: EAN|Código|Descrição|Qtd (aceita colunas vazias e "1,000")</p>
+      <div class="cfg-row">
+        <input type="text" id="cfg-banco" readonly>
+        <button class="btn-sub" id="btn-selecionar-banco">Selecionar…</button>
+      </div>
+    </div>
+    <div class="cfg-linha">
+      <label>Nome da loja:</label>
+      <input type="text" id="cfg-loja">
+    </div>
+    <button class="btn-salvar-cfg" id="btn-salvar-cfg">SALVAR CONFIGURAÇÕES</button>
+    <p class="cfg-status" id="cfg-status"></p>
+  </div>
+</template>
+
+<script src="renderer.js"></script>
+</body>
+</html>
