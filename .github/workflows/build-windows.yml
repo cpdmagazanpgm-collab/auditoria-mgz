@@ -3,6 +3,7 @@ name: Build Windows app
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -39,3 +40,24 @@ jobs:
           path: dist/AuditoriaMagazan.exe
           if-no-files-found: error
           retention-days: 30
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download executable
+        uses: actions/download-artifact@v4
+        with:
+          name: AuditoriaMagazan-Windows
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME" AuditoriaMagazan.exe
+          --repo "$GITHUB_REPOSITORY" --verify-tag
+          --title "Auditoria Magazan $GITHUB_REF_NAME"
+          --notes "Baixe o arquivo AuditoriaMagazan.exe e execute no Windows. Não precisa instalar Python."
