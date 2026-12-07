@@ -11,7 +11,10 @@ O GitHub Actions compila o aplicativo para Windows. Depois que a execução
 
 1. Abra a aba **Actions** do repositório e selecione a execução mais recente.
 2. Na seção **Artifacts**, baixe `AuditoriaMagazan-Windows`.
-3. Extraia o ZIP e execute `AuditoriaMagazan.exe`.
+3. Extraia o artefato e, dentro dele, `AuditoriaMagazan-Windows.zip`.
+4. Execute `AuditoriaMagazan.exe` na pasta `AuditoriaMagazan`.
+
+Para distribuir, prefira o `AuditoriaMagazan-Windows.zip` da aba **Releases**.
 
 O artefato fica disponível por 30 dias. Não mova arquivos internos para fora
 da pasta extraída. Na primeira execução, abra **CONFIGURAÇÕES**, selecione o
@@ -31,8 +34,8 @@ python -m pip install -r requirements-build.txt
 
 O script `scripts\build_windows.bat` também cria `.venv` automaticamente se
 ela ainda não existir e instala as dependências dentro dela. O executável será
-gerado em `dist\AuditoriaMagazan.exe`. Para distribuir permanentemente,
-compacte o arquivo em um ZIP ou anexe-o a uma Release do GitHub.
+gerado em `dist\AuditoriaMagazan\AuditoriaMagazan.exe`. Para distribuir, compacte
+a pasta `dist\AuditoriaMagazan` inteira.
 
 ## Banco de produtos
 
@@ -65,8 +68,9 @@ Se o caminho do banco salvo vier de outro computador ou não existir, o programa
 abrirá **CONFIGURAÇÕES** para selecionar o arquivo TXT disponível neste
 computador.
 
-Se o Windows ou antivírus avisar sobre o executável, permita a execução apenas
-se confiar na origem do aplicativo.
+Se o antivírus detectar o executável como ameaça, não desative a proteção:
+confira a origem do arquivo, envie-o para reanálise ao fabricante do antivírus
+e peça a liberação ao administrador.
 
 ## Organização do projeto
 

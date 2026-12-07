@@ -5,8 +5,8 @@ Para executar em outro computador Windows:
 
 1. Abra Actions no repositorio do GitHub e selecione a execucao mais recente
    de "Build Windows app".
-2. Baixe o artefato AuditoriaMagazan-Windows, extraia o ZIP e execute
-   AuditoriaMagazan.exe.
+2. Baixe o artefato AuditoriaMagazan-Windows, extraia o ZIP (e o ZIP que vem
+   dentro dele) e execute AuditoriaMagazan.exe na pasta AuditoriaMagazan.
 3. Na primeira execucao, abra CONFIGURACOES, selecione o banco TXT e salve.
 
 Para compilar a partir do codigo com Python 3.11 ou superior:
@@ -17,7 +17,7 @@ Para compilar a partir do codigo com Python 3.11 ou superior:
   .\scripts\build_windows.bat
 
 O script em scripts\ tambem cria a .venv se ela nao existir. O executavel sera
-criado em dist\AuditoriaMagazan.exe. Consulte README.md para
+criado em dist\AuditoriaMagazan\AuditoriaMagazan.exe. Consulte README.md para
 detalhes sobre o formato do banco, a compilacao e os recursos do aplicativo.
 
 Se o banco salvo nao existir neste computador, CONFIGURACOES sera aberta para
