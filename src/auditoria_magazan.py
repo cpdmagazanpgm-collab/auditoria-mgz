@@ -305,99 +305,15 @@ class AuditoriaApp:
         self.root.title("Auditoria Magazan — Loja 36 Paragominas")
         self.root.geometry("1280x780")
         self.root.minsize(1000, 620)
-        self.root.configure(bg="#dfe8f5")
+        self.root.configure(bg="#f4f6fb")
         self.style = ttk.Style(root)
         self.style.theme_use("clam")
-        self.colors = {
-            "navy": "#0b2a64",
-            "blue": "#1f55a7",
-            "bright": "#3d83c8",
-            "cyan": "#55a4de",
-            "pale": "#eef3fa",
-            "line": "#cbd7ea",
-            "text": "#10284d",
-            "white": "#ffffff",
-            "body": "#dfe8f5",
-        }
-        self.style.configure("TFrame", background="#eef3fa")
-        self.style.configure("Content.TFrame", background="#dfe8f5")
-        self.style.configure("Home.TFrame", background="#174f9c")
-        self.style.configure("HomeCard.TFrame", background="#245b9f")
-        self.style.configure("Header.TFrame", background="#ffffff")
-        self.style.configure("Toolbar.TFrame", background="#ffffff")
-        self.style.configure("TLabel", background="#eef3fa", foreground=self.colors["text"], font=("Segoe UI", 9))
-        self.style.configure("Header.TLabel", background="#ffffff", foreground=self.colors["navy"])
-        self.style.configure("Content.TLabel", background="#dfe8f5", foreground="#ffffff")
-        self.style.configure("Muted.TLabel", foreground="#6b7d98")
-        self.style.configure(
-            "TEntry",
-            fieldbackground="#ffffff",
-            foreground="#10284d",
-            bordercolor="#b8c6dc",
-            lightcolor="#b8c6dc",
-            darkcolor="#b8c6dc",
-            padding=(7, 5),
-        )
-        self.style.configure(
-            "TButton",
-            padding=(10, 7),
-            font=("Segoe UI", 9, "bold"),
-            background="#f8fafc",
-            foreground="#10284d",
-            borderwidth=1,
-            focusthickness=0,
-        )
-        self.style.map(
-            "TButton",
-            background=[("active", "#e7effa"), ("pressed", "#d5e2f4"), ("disabled", "#edf1f7")],
-            foreground=[("disabled", "#9aa9bf")],
-            bordercolor=[("active", "#88a7cf")],
-        )
-        self.style.configure(
-            "Primary.TButton",
-            background=self.colors["cyan"],
-            foreground="#ffffff",
-            bordercolor="#55a4de",
-        )
-        self.style.map("Primary.TButton", background=[("active", "#2d79b9"), ("pressed", "#1f5f9d")])
-        self.style.configure(
-            "Blue.TButton",
-            background="#1f55a7",
-            foreground="#ffffff",
-            bordercolor="#1f55a7",
-        )
-        self.style.map("Blue.TButton", background=[("active", "#174689"), ("pressed", "#10376f")])
-        self.style.configure(
-            "Treeview",
-            rowheight=28,
-            font=("Segoe UI", 9),
-            fieldbackground="#ffffff",
-            background="#ffffff",
-            foreground="#10284d",
-            borderwidth=0,
-        )
-        self.style.configure(
-            "Treeview.Heading",
-            font=("Segoe UI", 9, "bold"),
-            background="#1f55a7",
-            foreground="#ffffff",
-            relief="flat",
-            borderwidth=0,
-            padding=(6, 7),
-        )
-        self.style.map(
-            "Treeview",
-            background=[("selected", "#c8d8f2")],
-            foreground=[("selected", "#061a44")],
-        )
-        self.style.configure(
-            "TLabelframe",
-            background="#ffffff",
-            foreground="#10284d",
-            bordercolor="#cbd7ea",
-            relief="flat",
-        )
-        self.style.configure("TLabelframe.Label", background="#ffffff", foreground="#10284d", font=("Segoe UI", 9, "bold"))
+        self.style.configure("TFrame", background="#f4f6fb")
+        self.style.configure("TLabel", background="#f4f6fb", foreground="#0b2a64")
+        self.style.configure("TButton", padding=(9, 6), font=("Segoe UI", 9, "bold"))
+        self.style.configure("Treeview", rowheight=27, font=("Segoe UI", 9))
+        self.style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"))
+        self.style.map("Treeview", background=[("selected", "#c8d8f2")], foreground=[("selected", "#061a44")])
 
         self.config = copy.deepcopy(DEFAULT_CONFIG)
         self.scans: list[dict[str, object]] = []
@@ -447,38 +363,33 @@ class AuditoriaApp:
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
     def _build_shell(self) -> None:
-        header = ttk.Frame(self.root, style="Header.TFrame", padding=(18, 10))
+        header = ttk.Frame(self.root, padding=(18, 12))
         header.pack(fill=X)
-        ttk.Label(header, text="MAGAZAN", style="Header.TLabel", font=("Arial", 28, "bold"), foreground="#0b2a64").pack()
+        ttk.Label(header, text="MAGAZAN", font=("Arial", 24, "bold"), foreground="#0b2a64").pack()
         self.store_label = ttk.Label(
             header,
             text=str(self.config.get("loja") or DEFAULT_CONFIG["loja"]),
-            style="Header.TLabel",
-            font=("Segoe UI", 8, "bold"),
+            font=("Segoe UI", 9, "bold"),
         )
         self.store_label.pack()
 
-        toolbar = ttk.Frame(self.root, style="Toolbar.TFrame", padding=(12, 8))
+        toolbar = ttk.Frame(self.root, padding=(10, 4))
         toolbar.pack(fill=X)
-        left_actions = ttk.Frame(toolbar, style="Toolbar.TFrame")
-        left_actions.pack(side=LEFT)
-        right_actions = ttk.Frame(toolbar, style="Toolbar.TFrame")
-        right_actions.pack(side=RIGHT)
         for label, command in (
-            ("🖲\nCOLETAR\nPRODUTOS", self.show_scans),
-            ("⌕\nGERAR\nCONFERÊNCIA", self.create_report),
-            ("▣\nABRIR\nRELATÓRIO", self.show_report),
-            ("▣\nBANCO DE\nPRODUTOS", self.show_bank),
+            ("COLETAR PRODUTOS", self.show_scans),
+            ("GERAR CONFERÊNCIA", self.create_report),
+            ("ABRIR RELATÓRIO", self.show_report),
+            ("BANCO DE PRODUTOS", self.show_bank),
         ):
-            ttk.Button(left_actions, text=label, width=12, command=command).pack(side=LEFT, padx=5)
-        self.undo_button = ttk.Button(right_actions, text="↶\nDESFAZER", width=9, command=self.undo)
-        self.undo_button.pack(side=LEFT, padx=3)
-        self.redo_button = ttk.Button(right_actions, text="↷\nREFAZER", width=9, command=self.redo)
-        self.redo_button.pack(side=LEFT, padx=3)
-        ttk.Button(right_actions, text="🧹\nLIMPAR", width=9, style="Primary.TButton", command=self.clear_data).pack(side=LEFT, padx=3)
-        ttk.Button(right_actions, text="⚙\nCONFIGURAÇÕES", width=12, command=self.show_config).pack(side=LEFT, padx=3)
+            ttk.Button(toolbar, text=label, command=command).pack(side=LEFT, padx=3)
+        self.undo_button = ttk.Button(toolbar, text="DESFAZER", command=self.undo)
+        self.undo_button.pack(side=RIGHT, padx=3)
+        self.redo_button = ttk.Button(toolbar, text="REFAZER", command=self.redo)
+        self.redo_button.pack(side=RIGHT, padx=3)
+        ttk.Button(toolbar, text="LIMPAR", command=self.clear_data).pack(side=RIGHT, padx=3)
+        ttk.Button(toolbar, text="CONFIGURAÇÕES", command=self.show_config).pack(side=RIGHT, padx=3)
 
-        self.content = ttk.Frame(self.root, style="Content.TFrame", padding=12)
+        self.content = ttk.Frame(self.root, padding=12)
         self.content.pack(fill=BOTH, expand=True)
         self.status = StringVar(value="")
         ttk.Label(self.root, textvariable=self.status, anchor="w", padding=(10, 4)).pack(fill=X)
@@ -604,16 +515,12 @@ class AuditoriaApp:
     def show_home(self) -> None:
         self.current_screen = "home"
         self._clear_content()
-        self.content.configure(style="Home.TFrame")
-        self.style.configure("HomeLabel.TLabel", background="#174f9c", foreground="#aebed3")
-        self.style.configure("HomeTitle.TLabel", background="#174f9c", foreground="#ffffff")
         ttk.Label(
             self.content,
-            text="Bem-vindo à  Auditoria Magazan",
-            style="HomeTitle.TLabel",
+            text="Bem-vindo à Auditoria Magazan",
             font=("Segoe UI", 24, "bold"),
         ).pack(pady=(70, 24))
-        cards = ttk.Frame(self.content, style="Home.TFrame")
+        cards = ttk.Frame(self.content)
         cards.pack()
         total_scanned = sum(int(item.get("qtd") or 1) for item in self.scans)
         for title, value in (
@@ -621,10 +528,9 @@ class AuditoriaApp:
             ("Unidades bipadas", total_scanned),
             ("Itens na conferência", len(self.report)),
         ):
-            card = ttk.Frame(cards, style="HomeCard.TFrame", padding=(30, 20))
+            card = ttk.LabelFrame(cards, text=title, padding=(30, 20))
             card.pack(side=LEFT, padx=12)
-            ttk.Label(card, text=f"{value:,}".replace(",", "."), style="HomeTitle.TLabel", font=("Segoe UI", 22, "bold")).pack()
-            ttk.Label(card, text=title.upper(), style="HomeLabel.TLabel", font=("Segoe UI", 8, "bold")).pack(pady=(6, 0))
+            ttk.Label(card, text=f"{value:,}".replace(",", "."), font=("Segoe UI", 22, "bold")).pack()
         if not self.products:
             ttk.Label(
                 self.content,
@@ -635,7 +541,6 @@ class AuditoriaApp:
     def show_scans(self) -> None:
         self.current_screen = "coletar"
         self._clear_content()
-        self.content.configure(style="Content.TFrame")
         actions = ttk.Frame(self.content)
         actions.pack(fill=X, pady=(0, 8))
         ttk.Label(actions, text="Localizar:").pack(side=LEFT)
@@ -814,7 +719,6 @@ class AuditoriaApp:
     def show_report(self) -> None:
         self.current_screen = "relatorio"
         self._clear_content()
-        self.content.configure(style="Content.TFrame")
         bar = ttk.Frame(self.content)
         bar.pack(fill=X, pady=(0, 7))
         ttk.Button(bar, text="IMPRIMIR", command=self.print_report).pack(side=LEFT, padx=3)
@@ -1046,7 +950,6 @@ class AuditoriaApp:
     def show_bank(self) -> None:
         self.current_screen = "banco"
         self._clear_content()
-        self.content.configure(style="Content.TFrame")
         actions = ttk.Frame(self.content)
         actions.pack(fill=X, pady=(0, 8))
         ttk.Button(actions, text="ADICIONAR PRODUTO", command=lambda: self.edit_product(None)).pack(side=LEFT, padx=3)
@@ -1229,7 +1132,6 @@ class AuditoriaApp:
     def show_config(self) -> None:
         self.current_screen = "config"
         self._clear_content()
-        self.content.configure(style="Content.TFrame")
         ttk.Label(self.content, text="CONFIGURAÇÕES", font=("Segoe UI", 17, "bold")).pack(anchor="w", pady=(5, 15))
         ttk.Label(self.content, text="Arquivo do banco de produtos (.txt):").pack(anchor="w")
         path_bar = ttk.Frame(self.content)
