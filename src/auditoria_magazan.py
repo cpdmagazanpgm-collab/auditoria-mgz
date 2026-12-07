@@ -18,14 +18,23 @@ from tkinter import (
     VERTICAL,
     X,
     Y,
+    Canvas,
+    Frame,
+    Label,
     StringVar,
     Tk,
     Toplevel,
     filedialog,
+    font as tkfont,
     messagebox,
     simpledialog,
     ttk,
 )
+
+if __package__:  # importado pelos testes como src.auditoria_magazan
+    from . import interface as ui
+else:  # executado direto ou empacotado pelo PyInstaller
+    import interface as ui
 
 
 APP_DIR = Path.home() / ".auditoria_magazan"
@@ -46,6 +55,25 @@ REPORT_FIELDS = (
     "status",
     "obs",
 )
+WEEKDAYS = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
+MONTHS = (
+    "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+)
+UNCHECKED, CHECKED = "☐", "☑"
+
+
+def long_date(value: datetime) -> str:
+    return f"{WEEKDAYS[value.weekday()]}, {value.day} de {MONTHS[value.month - 1]} de {value.year}"
+
+
+def report_title(store: str) -> str:
+    """'LOJA 36 - PARAGOMINAS' vira 'AUDITORIA PARAGOMINAS'."""
+    return f"AUDITORIA {store.split(' - ')[-1].strip().upper()}"
+
+
+def format_number(value: int) -> str:
+    return f"{value:,}".replace(",", ".")
 
 
 def parse_quantity(value: object) -> int:
@@ -302,18 +330,11 @@ def read_text_file(path: Path) -> str:
 class AuditoriaApp:
     def __init__(self, root: Tk) -> None:
         self.root = root
-        self.root.title("Auditoria Magazan — Loja 36 Paragominas")
+        self.root.title("Auditoria Magazan")
         self.root.geometry("1280x780")
-        self.root.minsize(1000, 620)
-        self.root.configure(bg="#f4f6fb")
-        self.style = ttk.Style(root)
-        self.style.theme_use("clam")
-        self.style.configure("TFrame", background="#f4f6fb")
-        self.style.configure("TLabel", background="#f4f6fb", foreground="#0b2a64")
-        self.style.configure("TButton", padding=(9, 6), font=("Segoe UI", 9, "bold"))
-        self.style.configure("Treeview", rowheight=27, font=("Segoe UI", 9))
-        self.style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"))
-        self.style.map("Treeview", background=[("selected", "#c8d8f2")], foreground=[("selected", "#061a44")])
+        self.root.minsize(1180, 680)
+        self.root.configure(bg=ui.BRANCO)
+        self._setup_styles()
 
         self.config = copy.deepcopy(DEFAULT_CONFIG)
         self.scans: list[dict[str, object]] = []
@@ -361,56 +382,218 @@ class AuditoriaApp:
             self.status.set(message)
         self.update_history_buttons()
         self.root.protocol("WM_DELETE_WINDOW", self.close)
+        self.root.bind("<Control-z>", lambda _event: self.undo())
+        self.root.bind("<Control-y>", lambda _event: self.redo())
+        self.root.bind("<Control-f>", lambda _event: self.focus_search())
+        self.root.bind("<Escape>", lambda _event: self.clear_search())
+
+    def _setup_styles(self) -> None:
+        self.style = ttk.Style(self.root)
+        self.style.theme_use("clam")
+        self.style.configure(
+            "Treeview", rowheight=31, font=(ui.FONTE, -13), background=ui.BRANCO,
+            fieldbackground=ui.BRANCO, foreground=ui.AZUL, borderwidth=0,
+        )
+        self.style.layout("Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
+        self.style.configure(
+            "Treeview.Heading", font=(ui.FONTE, -12, "bold"), background=ui.AZUL, foreground=ui.BRANCO,
+            padding=(6, 11), relief="flat", borderwidth=1, bordercolor="#2a4a86",
+            lightcolor=ui.AZUL, darkcolor=ui.AZUL,
+        )
+        self.style.map("Treeview.Heading", background=[("active", ui.AZUL_CLARO)])
+        self.style.map("Treeview", background=[("selected", "#c8d8f2")], foreground=[("selected", ui.AZUL_ESCURO)])
+        self.style.configure(
+            "Vertical.TScrollbar", background="#c3d0ea", troughcolor=ui.FUNDO_CLARO, borderwidth=0,
+            arrowcolor=ui.AZUL,
+        )
 
     def _build_shell(self) -> None:
-        header = ttk.Frame(self.root, padding=(18, 12))
+        ui.stripe(self.root).pack(fill=X)
+        header = Frame(self.root, bg=ui.FUNDO_CLARO)
         header.pack(fill=X)
-        ttk.Label(header, text="MAGAZAN", font=("Arial", 24, "bold"), foreground="#0b2a64").pack()
-        self.store_label = ttk.Label(
-            header,
-            text=str(self.config.get("loja") or DEFAULT_CONFIG["loja"]),
-            font=("Segoe UI", 9, "bold"),
-        )
-        self.store_label.pack()
+        self.logo = Canvas(header, height=112, bg=ui.FUNDO_CLARO, highlightthickness=0)
+        self.logo.pack(fill=X)
+        self.logo.bind("<Configure>", lambda _event: self._draw_logo())
+        ui.separator(self.root, height=4).pack(fill=X)
 
-        toolbar = ttk.Frame(self.root, padding=(10, 4))
+        toolbar = Frame(self.root, bg=ui.BRANCO, padx=30, pady=11)
         toolbar.pack(fill=X)
-        for label, command in (
-            ("COLETAR PRODUTOS", self.show_scans),
-            ("GERAR CONFERÊNCIA", self.create_report),
-            ("ABRIR RELATÓRIO", self.show_report),
-            ("BANCO DE PRODUTOS", self.show_bank),
+        for label, icon, command in (
+            ("COLETAR\nPRODUTOS", "coletar", self.show_scans),
+            ("GERAR\nCONFERÊNCIA", "lupa", self.create_report),
+            ("ABRIR\nRELATÓRIO", "relatorio", self.show_report),
+            ("BANCO DE\nPRODUTOS", "caixa", self.show_bank),
         ):
-            ttk.Button(toolbar, text=label, command=command).pack(side=LEFT, padx=3)
-        self.undo_button = ttk.Button(toolbar, text="DESFAZER", command=self.undo)
-        self.undo_button.pack(side=RIGHT, padx=3)
-        self.redo_button = ttk.Button(toolbar, text="REFAZER", command=self.redo)
-        self.redo_button.pack(side=RIGHT, padx=3)
-        ttk.Button(toolbar, text="LIMPAR", command=self.clear_data).pack(side=RIGHT, padx=3)
-        ttk.Button(toolbar, text="CONFIGURAÇÕES", command=self.show_config).pack(side=RIGHT, padx=3)
+            ui.MenuButton(toolbar, label, icon, command).pack(side=LEFT, padx=8)
+        ui.MenuButton(toolbar, "CONFIGURAÇÕES", "engrenagem", self.show_config).pack(side=RIGHT, padx=8)
+        ui.MenuButton(toolbar, "LIMPAR", "limpar", self.clear_data, kind="azul").pack(side=RIGHT, padx=8)
+        self.undo_button = ui.MenuButton(toolbar, "DESFAZER", "desfazer", self.undo)
+        self.undo_button.pack(side=RIGHT, padx=8)
+        ui.separator(self.root, height=3).pack(fill=X)
 
-        self.content = ttk.Frame(self.root, padding=12)
-        self.content.pack(fill=BOTH, expand=True)
         self.status = StringVar(value="")
-        ttk.Label(self.root, textvariable=self.status, anchor="w", padding=(10, 4)).pack(fill=X)
+        status_label = Label(
+            self.root, textvariable=self.status, anchor="w", padx=14, pady=4,
+            bg=ui.BRANCO, fg=ui.AZUL, font=(ui.FONTE, -12),
+        )
+        self.content = Frame(self.root, bg=ui.AZUL)
+        self.content.pack(fill=BOTH, expand=True)
+
+        # A barra de aviso só aparece quando há mensagem.
+        def toggle_status(*_args) -> None:
+            if self.status.get():
+                status_label.pack(side="bottom", fill=X, before=self.content)
+            else:
+                status_label.pack_forget()
+
+        self.status.trace_add("write", toggle_status)
+
+    def _draw_logo(self) -> None:
+        canvas = self.logo
+        canvas.delete("all")
+        center = canvas.winfo_width() / 2
+        regular = tkfont.Font(family=ui.FONTE_LOGO, size=-44, weight="bold")
+        slanted = tkfont.Font(family=ui.FONTE_LOGO, size=-44, weight="bold", slant="italic")
+        parts = (("MAGA", regular, ui.AZUL), ("Z", slanted, ui.VERMELHO), ("AN", regular, ui.AZUL))
+        letters = [(letter, font, color) for text, font, color in parts for letter in text]
+        x = center - sum(font.measure(letter) + 2 for letter, font, _ in letters) / 2
+        for letter, font, color in letters:
+            canvas.create_text(x, 44, text=letter, font=font, fill=color, anchor="w")
+            x += font.measure(letter) + 2
+
+        store = " ".join(str(self.config.get("loja") or DEFAULT_CONFIG["loja"]).upper())
+        font = tkfont.Font(family=ui.FONTE, size=-11, weight="bold")
+        half = font.measure(store) / 2 + 16
+        ui.rounded_rect(canvas, center - half, 79, center + half, 103, 12, "#e9ecf4")
+        canvas.create_text(center, 91, text=store, font=font, fill=ui.AZUL)
 
     def _clear_content(self) -> None:
         for child in self.content.winfo_children():
             child.destroy()
+        self.search_field = None
+        self.status.set("")
 
-    def _tree(
-        self, parent: ttk.Frame, columns: tuple[tuple[str, str, int], ...]
+    def focus_search(self) -> None:
+        if self.search_field is not None:
+            self.search_field.entry.focus_set()
+            self.search_field.entry.select_range(0, END)
+
+    def clear_search(self) -> None:
+        if self.search_field is not None:
+            self.search_field.set("")
+
+    def _subbar(self) -> Frame:
+        bar = Frame(self.content, bg=ui.BRANCO, padx=16, pady=9)
+        bar.pack(fill=X)
+        ui.Button(bar, "VOLTAR", self.show_home, icon="voltar").pack(side=LEFT, padx=(0, 6))
+        return bar
+
+    def _table(
+        self, columns: tuple[tuple[str, str, int], ...], empty_icon: str, selectable: bool
     ) -> ttk.Treeview:
-        names = [column[0] for column in columns]
-        tree = ttk.Treeview(parent, columns=names, show="headings", selectmode="extended")
+        """Tabela com cabeçalho azul, caixas de seleção e aviso de lista vazia."""
+        area = Frame(self.content, bg=ui.BRANCO, padx=16, pady=13)
+        area.pack(fill=X)
+        if selectable:
+            columns = (("sel", UNCHECKED, 42), *columns)
+        frame = Frame(area, bg=ui.BRANCO)
+        frame.pack(fill=BOTH, expand=True)
+        tree = ttk.Treeview(
+            frame, columns=[name for name, _, _ in columns], show="headings", selectmode="extended", height=1
+        )
         for name, title, width in columns:
+            fixed = name in ("sel", "acoes") and width < 100
             tree.heading(name, text=title)
-            tree.column(name, width=width, minwidth=60, anchor="w" if name in ("descricao", "obs") else "center")
-        scrollbar = ttk.Scrollbar(parent, orient=VERTICAL, command=tree.yview)
+            tree.column(
+                name, width=width, minwidth=width if fixed else 40, stretch=not fixed,
+                anchor="w" if name in ("descricao", "obs") else "center",
+            )
+        scrollbar = ttk.Scrollbar(frame, orient=VERTICAL, command=tree.yview)
         tree.configure(yscrollcommand=scrollbar.set)
-        tree.pack(side=LEFT, fill=BOTH, expand=True)
         scrollbar.pack(side=RIGHT, fill=Y)
+        tree.pack(side=LEFT, fill=BOTH, expand=True)
+
+        # Divide a largura disponível na proporção das colunas, para nenhuma ficar fora da tela.
+        fixed_width = sum(width for name, _, width in columns if name in ("sel", "acoes") and width < 100)
+        flexible = [(name, width) for name, _, width in columns if not (name in ("sel", "acoes") and width < 100)]
+
+        def fit_columns(event) -> None:
+            available = event.width - fixed_width - 2
+            total = sum(width for _, width in flexible)
+            for name, width in flexible:
+                tree.column(name, width=max(available * width // total, 40))
+
+        tree.bind("<Configure>", fit_columns)
+
+        empty = Canvas(area, height=160, bg=ui.BRANCO, highlightthickness=0)
+        filler = ui.Gradient(self.content)
+
+        def set_empty(message: str) -> None:
+            """Com mensagem: tabela só com cabeçalho e fundo azul embaixo. Sem: tabela ocupa tudo."""
+            if message:
+                area.pack_configure(fill=X, expand=False)
+                frame.pack_configure(fill=X, expand=False)
+                tree.configure(height=0)
+                scrollbar.pack_forget()
+                empty.pack(fill=X)
+                filler.pack(fill=BOTH, expand=True)
+                empty.delete("all")
+                empty.message = message
+                draw_empty()
+            else:
+                empty.pack_forget()
+                filler.pack_forget()
+                area.pack_configure(fill=BOTH, expand=True)
+                frame.pack_configure(fill=BOTH, expand=True)
+                scrollbar.pack(side=RIGHT, fill=Y, before=tree)
+
+        def draw_empty(_event=None) -> None:
+            empty.delete("all")
+            middle = empty.winfo_width() / 2
+            ui.draw_icon(empty, empty_icon, middle, 65, 50)
+            empty.create_text(
+                middle, 112, text=getattr(empty, "message", ""), fill=ui.CINZA, font=(ui.FONTE, -13, "italic")
+            )
+            empty.create_line(0, 159, empty.winfo_width(), 159, fill=ui.LINHA)
+
+        empty.bind("<Configure>", draw_empty)
+        tree.set_empty = set_empty
         return tree
+
+    def _bind_selection(self, tree: ttk.Treeview, button, on_action=None) -> None:
+        """Liga as caixas de seleção e os ícones da coluna de ações."""
+
+        def sync(_event=None) -> None:
+            selected = set(tree.selection())
+            children = tree.get_children()
+            for iid in children:
+                tree.set(iid, "sel", CHECKED if iid in selected else UNCHECKED)
+            tree.heading("sel", text=CHECKED if children and len(selected) == len(children) else UNCHECKED)
+            button.set_enabled(bool(selected))
+
+        def toggle_all() -> None:
+            children = tree.get_children()
+            tree.selection_set(() if len(tree.selection()) == len(children) else children)
+
+        def click(event):
+            iid = tree.identify_row(event.y)
+            if not iid or tree.identify_region(event.x, event.y) != "cell":
+                return None
+            column = tree.column(tree.identify_column(event.x), "id")
+            if column == "sel":
+                tree.selection_toggle(iid)
+                return "break"
+            if column == "acoes" and on_action:
+                left, _, width, _ = tree.bbox(iid, column)
+                tree.selection_set(iid)
+                on_action(iid, (event.x - left) / max(width, 1))
+                return "break"
+            return None
+
+        tree.heading("sel", command=toggle_all)
+        tree.bind("<<TreeviewSelect>>", sync)
+        tree.bind("<Button-1>", click)
+        tree.sync_selection = sync
 
     def _snapshot(self) -> dict[str, object]:
         return copy.deepcopy(
@@ -439,7 +622,7 @@ class AuditoriaApp:
             self.products = current["products"]
             self.bank_dirty = bool(current["bank_dirty"])
             raise
-        self.store_label.configure(text=str(self.config.get("loja") or DEFAULT_CONFIG["loja"]))
+        self._draw_logo()
         self.refresh_current()
         self.update_history_buttons()
 
@@ -500,8 +683,7 @@ class AuditoriaApp:
 
     def update_history_buttons(self) -> None:
         if hasattr(self, "undo_button"):
-            self.undo_button.configure(state="normal" if self.undo_stack else "disabled")
-            self.redo_button.configure(state="normal" if self.redo_stack else "disabled")
+            self.undo_button.set_enabled(bool(self.undo_stack))
 
     def refresh_current(self) -> None:
         {
@@ -515,64 +697,86 @@ class AuditoriaApp:
     def show_home(self) -> None:
         self.current_screen = "home"
         self._clear_content()
-        ttk.Label(
-            self.content,
-            text="Bem-vindo à Auditoria Magazan",
-            font=("Segoe UI", 24, "bold"),
-        ).pack(pady=(70, 24))
-        cards = ttk.Frame(self.content)
-        cards.pack()
-        total_scanned = sum(int(item.get("qtd") or 1) for item in self.scans)
-        for title, value in (
-            ("Produtos no banco", len(self.products)),
-            ("Unidades bipadas", total_scanned),
-            ("Itens na conferência", len(self.report)),
-        ):
-            card = ttk.LabelFrame(cards, text=title, padding=(30, 20))
-            card.pack(side=LEFT, padx=12)
-            ttk.Label(card, text=f"{value:,}".replace(",", "."), font=("Segoe UI", 22, "bold")).pack()
-        if not self.products:
-            ttk.Label(
-                self.content,
-                text="Configure o arquivo TXT do banco de produtos para começar.",
-                font=("Segoe UI", 10),
-            ).pack(pady=25)
+        canvas = ui.Gradient(self.content)
+        canvas.pack(fill=BOTH, expand=True)
+        cards = (
+            ("PRODUTOS NO BANCO", len(self.products)),
+            ("BIPAGENS", sum(int(item.get("qtd") or 1) for item in self.scans)),
+            ("ITENS NA CONFERÊNCIA", len(self.report)),
+        )
+
+        def paint(target, width, _height) -> None:
+            light = tkfont.Font(family=ui.FONTE, size=-40)
+            bold = tkfont.Font(family=ui.FONTE, size=-40, weight="bold")
+            welcome, name = "Bem-vindo à ", "Auditoria Magazan"
+            x = (width - light.measure(welcome) - bold.measure(name)) / 2
+            target.create_text(x, 90, text=welcome, font=light, fill=ui.BRANCO, anchor="w")
+            target.create_text(x + light.measure(welcome), 90, text=name, font=bold, fill="#c6cde0", anchor="w")
+            left = (width - (3 * 240 + 2 * 20)) / 2
+            for title, value in cards:
+                ui.rounded_rect(target, left, 154, left + 240, 275, 14, "#2a3d68", "#162a58", outline="#42537d")
+                target.create_text(
+                    left + 120, 206, text=format_number(value), font=(ui.FONTE, -42, "bold"), fill=ui.BRANCO
+                )
+                target.create_text(left + 120, 244, text=title, font=(ui.FONTE, -12, "bold"), fill="#aeb8d0")
+                left += 260
+
+        canvas.painter = paint
 
     def show_scans(self) -> None:
         self.current_screen = "coletar"
         self._clear_content()
-        actions = ttk.Frame(self.content)
-        actions.pack(fill=X, pady=(0, 8))
-        ttk.Label(actions, text="Localizar:").pack(side=LEFT)
-        ttk.Entry(actions, textvariable=self.scan_search, width=34).pack(side=LEFT, padx=5)
-        ttk.Button(actions, text="ÚLTIMO", command=self.scroll_to_last_scan).pack(side=LEFT, padx=4)
-        ttk.Button(actions, text="APAGAR SELECIONADOS", command=self.delete_selected_scans).pack(side=LEFT, padx=4)
-        ttk.Button(actions, text="ALTERAR QTD.", command=self.edit_scan_quantity).pack(side=LEFT, padx=4)
-        self.scan_count = ttk.Label(actions, text="")
-        self.scan_count.pack(side=RIGHT)
-
-        entry_bar = ttk.Frame(self.content)
-        entry_bar.pack(fill=X, pady=(0, 8))
-        ttk.Label(entry_bar, text="Bipar EAN ou código:").pack(side=LEFT)
-        self.scan_entry = ttk.Entry(entry_bar, width=34)
-        self.scan_entry.pack(side=LEFT, padx=5)
-        self.scan_entry.bind("<Return>", self.register_scans)
-        ttk.Label(entry_bar, text="Qtd.:").pack(side=LEFT)
-        self.scan_quantity = ttk.Entry(entry_bar, width=7)
-        self.scan_quantity.insert(0, "1")
-        self.scan_quantity.pack(side=LEFT, padx=5)
-        ttk.Button(entry_bar, text="REGISTRAR", command=self.register_scans).pack(side=LEFT, padx=4)
-        self._scan_message = StringVar()
-        ttk.Label(entry_bar, textvariable=self._scan_message).pack(side=LEFT, padx=8)
-
-        table_frame = ttk.Frame(self.content)
-        table_frame.pack(fill=BOTH, expand=True)
-        self.scan_tree = self._tree(
-            table_frame,
-            (("ean", "EAN", 150), ("codigo", "Código", 130), ("descricao", "Descrição", 650), ("qtd", "Qtd.", 100)),
+        bar = self._subbar()
+        ui.Button(bar, "ÚLTIMO", self.scroll_to_last_scan, icon="ultimo").pack(side=LEFT, padx=(0, 6))
+        delete_button = ui.Button(
+            bar, "APAGAR SELECIONADOS", self.delete_selected_scans, kind="vermelho", icon="apagar"
         )
+        delete_button.set_enabled(False)
+        delete_button.pack(side=LEFT, padx=(0, 6))
+        self.search_field = ui.Field(
+            bar, self.scan_search, width=430, radius=16, icon=True, size=12,
+            placeholder="Localizar bipado por EAN, código ou descrição...",
+        )
+        self.search_field.pack(side=LEFT, padx=(0, 8))
+        self.scan_count = ui.Pill(bar)
+        self.scan_count.pack(side=LEFT)
+
+        entry_row = Frame(self.content, bg=ui.BRANCO, padx=18)
+        entry_row.pack(fill=X)
+        box = Frame(
+            entry_row, bg="#eff3fb", padx=12, pady=5, highlightthickness=1,
+            highlightbackground=ui.BORDA, highlightcolor=ui.BORDA,
+        )
+        box.pack(side=RIGHT, pady=(0, 12))
+        label_style = {"bg": "#eff3fb", "fg": ui.AZUL, "font": (ui.FONTE, -12, "bold")}
+        Label(box, text="Bipar (EAN ou Código):", **label_style).pack(side=LEFT)
+        self.scan_entry = ui.Field(box, width=264, size=14)
+        self.scan_entry.pack(side=LEFT, padx=(5, 7))
+        Label(box, text="Qtd:", **label_style).pack(side=LEFT)
+        self.scan_quantity = ui.Field(box, width=62, justify="center", size=14)
+        self.scan_quantity.set("1")
+        self.scan_quantity.pack(side=LEFT, padx=(5, 0))
+        for field in (self.scan_entry, self.scan_quantity):
+            field.entry.bind("<Return>", self.register_scans)
+        self._scan_message = StringVar()
+        Label(
+            entry_row, textvariable=self._scan_message, bg=ui.BRANCO, fg=ui.VERDE, font=(ui.FONTE, -12, "bold")
+        ).pack(side=LEFT, pady=(0, 12))
+        ui.separator(self.content).pack(fill=X)
+
+        self.scan_tree = self._table(
+            (("ean", "EAN", 260), ("descricao", "DESCRIÇÃO", 560), ("qtd", "QTD", 240), ("acoes", "", 90)),
+            "lupa",
+            selectable=True,
+        )
+
+        def remove_row(iid, _position) -> None:
+            self.delete_selected_scans()
+
+        self._bind_selection(self.scan_tree, delete_button, remove_row)
+        self.scan_tree.bind("<Double-1>", self.edit_scan_quantity)
         self.refresh_scans()
-        self.scan_entry.focus_set()
+        self.scan_entry.entry.focus_set()
 
     def register_scans(self, _event=None) -> None:
         codes = [item for item in re.split(r"[\s,;]+", self.scan_entry.get().strip()) if item]
@@ -584,7 +788,7 @@ class AuditoriaApp:
                 raise ValueError
         except ValueError:
             messagebox.showwarning("Quantidade inválida", "Informe uma quantidade maior que zero.", parent=self.root)
-            self.scan_quantity.focus_set()
+            self.scan_quantity.entry.focus_set()
             return
         added: list[dict[str, object]] = []
         found = 0
@@ -607,11 +811,10 @@ class AuditoriaApp:
             return
         missing = len(codes) - found
         self._scan_message.set(f"{len(codes)} código(s): {found} encontrado(s), {missing} fora do banco.")
-        self.scan_entry.delete(0, END)
-        self.scan_quantity.delete(0, END)
-        self.scan_quantity.insert(0, "1")
+        self.scan_entry.set("")
+        self.scan_quantity.set("1")
         self.refresh_scans()
-        self.scan_entry.focus_set()
+        self.scan_entry.entry.focus_set()
 
     def refresh_scans(self) -> None:
         if not hasattr(self, "scan_tree") or not self.scan_tree.winfo_exists():
@@ -637,12 +840,14 @@ class AuditoriaApp:
                 "",
                 END,
                 iid=iid,
-                values=(row["ean"], row["codigo"], description, row["qtd"]),
+                values=(UNCHECKED, row["ean"], description, row["qtd"], "✕"),
                 tags=("missing",) if not row["descricao"] else (),
             )
         self.scan_tree.tag_configure("missing", foreground="#b00020")
-        if hasattr(self, "scan_count"):
-            self.scan_count.configure(text=f"{len(filtered)} de {len(grouped)} itens" if query else f"{len(grouped)} itens")
+        self.scan_count.set_text(f"{len(filtered)} de {len(grouped)} itens" if query else f"{len(grouped)} itens")
+        empty = "Nenhuma bipagem lançada." if not grouped else "Nenhum item encontrado."
+        self.scan_tree.set_empty("" if filtered else empty)
+        self.scan_tree.sync_selection()
 
     def scroll_to_last_scan(self) -> None:
         children = self.scan_tree.get_children()
@@ -664,7 +869,12 @@ class AuditoriaApp:
         )
         self.refresh_scans()
 
-    def edit_scan_quantity(self) -> None:
+    def edit_scan_quantity(self, event=None) -> None:
+        if event is not None and (
+            not self.scan_tree.identify_row(event.y)
+            or self.scan_tree.identify_column(event.x) in ("#1", "#5")
+        ):
+            return
         selection = self.scan_tree.selection()
         if len(selection) != 1:
             messagebox.showinfo("Alterar quantidade", "Selecione um único produto.", parent=self.root)
@@ -719,47 +929,114 @@ class AuditoriaApp:
     def show_report(self) -> None:
         self.current_screen = "relatorio"
         self._clear_content()
-        bar = ttk.Frame(self.content)
-        bar.pack(fill=X, pady=(0, 7))
-        ttk.Button(bar, text="IMPRIMIR", command=self.print_report).pack(side=LEFT, padx=3)
-        ttk.Button(bar, text="SALVAR", command=self.save_report_dialog).pack(side=LEFT, padx=3)
-        for status in ("sobra", "falta", "ok", "não bipado", "todos"):
-            ttk.Button(
+        bar = self._subbar()
+        ui.Button(bar, "IMPRIMIR", self.print_report, icon="imprimir").pack(side=LEFT, padx=(0, 6))
+        ui.Button(bar, "SALVAR", self.save_report_dialog, kind="vermelho", icon="salvar").pack(side=LEFT)
+        Frame(bar, bg=ui.LINHA, width=2, height=30).pack(side=LEFT, padx=10)
+        self.filter_buttons = {}
+        for status, kind in (
+            ("sobra", "laranja"),
+            ("falta", "vermelho_vivo"),
+            ("ok", "verde"),
+            ("não bipado", "azul"),
+            ("todos", "azul"),
+        ):
+            button = ui.Button(
                 bar,
-                text=status.upper(),
-                command=lambda selected=status: self.set_report_filter(selected),
-            ).pack(side=LEFT, padx=2)
-        ttk.Label(bar, text=datetime.now().strftime("%d/%m/%Y %H:%M")).pack(side=RIGHT)
+                status.upper(),
+                lambda selected=status: self.set_report_filter(selected),
+                kind=kind,
+                icon="ponto",
+                padx=15,
+            )
+            button.pack(side=LEFT, padx=(0, 2))
+            self.filter_buttons[status] = button
+        ui.Pill(bar, long_date(datetime.now()), italic=True, bold=False).pack(side=RIGHT)
+        ui.separator(self.content).pack(fill=X)
 
-        summary = ttk.Frame(self.content)
-        summary.pack(fill=X, pady=(0, 7))
-        self.report_stats_label = ttk.Label(summary, text="")
-        self.report_stats_label.pack(side=LEFT)
-        ttk.Label(summary, text="Pesquisar:").pack(side=LEFT, padx=(18, 4))
-        ttk.Entry(summary, textvariable=self.report_search, width=38).pack(side=LEFT)
-        self.report_count_label = ttk.Label(summary, text="")
+        search_row = Frame(self.content, bg=ui.FUNDO_CLARO, padx=16, pady=10)
+        search_row.pack(fill=X)
+        self.search_field = ui.Field(
+            search_row, self.report_search, width=644, height=44, radius=20, icon=True, italic=True,
+            placeholder="Pesquisar por EAN, código, descrição ou observação... (Ctrl+F)",
+        )
+        self.search_field.pack(side=LEFT)
+        Label(
+            search_row, text="Atalho:  Ctrl + F  para pesquisar  •  Esc  para limpar",
+            bg=ui.FUNDO_CLARO, fg=ui.CINZA, font=(ui.FONTE, -11, "italic"),
+        ).pack(side=LEFT, padx=12)
+
+        self.summary = Canvas(self.content, height=96, bg=ui.BRANCO, highlightthickness=0)
+        self.summary.pack(fill=X)
+        self.summary.bind("<Configure>", lambda _event: self._draw_summary())
+
+        title_row = Frame(self.content, bg=ui.FUNDO_CLARO, padx=26, pady=8)
+        title_row.pack(fill=X)
+        Label(
+            title_row, text=report_title(str(self.config.get("loja") or DEFAULT_CONFIG["loja"])),
+            bg=ui.FUNDO_CLARO, fg="#c9c9c9", font=(ui.FONTE, -30, "bold"),
+        ).pack(side=LEFT)
+        self.report_count_label = ui.Pill(title_row)
         self.report_count_label.pack(side=RIGHT)
+        ui.separator(self.content, ui.LINHA, 1).pack(fill=X)
 
-        table_frame = ttk.Frame(self.content)
-        table_frame.pack(fill=BOTH, expand=True)
-        self.report_tree = self._tree(
-            table_frame,
+        self.report_tree = self._table(
             (
-                ("codigo", "Código", 110),
-                ("ean", "EAN", 125),
-                ("descricao", "Descrição", 430),
-                ("qtd_dig", "Qtd. Digt", 80),
-                ("qtd_rms", "Qtd. RMS", 80),
-                ("divergencia", "Divergência", 90),
-                ("status", "Status", 105),
-                ("obs", "OBS.", 130),
+                ("codigo", "CÓDIGO", 150),
+                ("ean", "EAN", 150),
+                ("descricao", "DESCRIÇÃO", 300),
+                ("qtd_dig", "QTD. DIGT", 110),
+                ("qtd_rms", "QTD. RMS", 110),
+                ("divergencia", "DIVERGÊNCIA", 120),
+                ("status", "STATUS", 110),
+                ("obs", "OBS.:", 130),
             ),
+            "lupa",
+            selectable=False,
         )
         self.report_tree.tag_configure("ok", foreground="#237a31")
         self.report_tree.tag_configure("falta", foreground="#c00018")
         self.report_tree.tag_configure("sobra", foreground="#b56e00")
         self.report_tree.tag_configure("não bipado", foreground="#555555")
         self.refresh_report()
+
+    def _draw_summary(self) -> None:
+        """Cartões de totais; os cinco primeiros também filtram a tabela."""
+        canvas = self.summary
+        canvas.delete("all")
+        stats = self._report_stats()
+        accuracy = round((stats["ok"] / stats["todos"]) * 100) if stats["todos"] else 0
+        cards = (
+            ("todos", "TOTAL", stats["todos"], ui.AZUL),
+            ("ok", "OK", stats["ok"], ui.VERDE),
+            ("falta", "FALTAS", stats["falta"], ui.VERMELHO),
+            ("sobra", "SOBRAS", stats["sobra"], ui.LARANJA),
+            ("não bipado", "NÃO BIPADOS", stats["não bipado"], "#777777"),
+            (None, "ACURÁCIA", f"{accuracy}%", ui.AZUL_CLARO),
+        )
+        width = (canvas.winfo_width() - 36 - 5 * 10) / 6
+        if width <= 0:
+            return
+        for index, (status, title, value, color) in enumerate(cards):
+            left = 18 + index * (width + 10)
+            active = status == self.filter_status
+            top = 10 if active else 12
+            tag = f"card-{index}"
+            ui.rounded_rect(
+                canvas, left, top, left + width, top + 72, 12, ui.BRANCO,
+                "#eef4fd" if status is None else "#f7faff",
+                outline="#2b7edb" if active else "#d8e0ee", tags=tag,
+            )
+            text = format_number(value) if isinstance(value, int) else value
+            canvas.create_text(
+                left + 15, top + 26, text=text, anchor="w", fill=color, font=(ui.FONTE, -24, "bold"), tags=tag
+            )
+            canvas.create_text(
+                left + 15, top + 52, text=title, anchor="w", fill="#667995",
+                font=(ui.FONTE, -11, "bold"), tags=tag,
+            )
+            if status:
+                canvas.tag_bind(tag, "<Button-1>", lambda _event, chosen=status: self.set_report_filter(chosen))
 
     def set_report_filter(self, status: str) -> None:
         self.filter_status = status
@@ -770,32 +1047,11 @@ class AuditoriaApp:
             return
         for item in self.report_tree.get_children():
             self.report_tree.delete(item)
-        query = normalize_search(self.report_search.get())
-        filtered = [
-            row
-            for row in self.report
-            if (self.filter_status == "todos" or row.get("status") == self.filter_status)
-            and query
-            in normalize_search(
-                " ".join(str(row.get(field, "")) for field in ("codigo", "ean", "descricao", "obs", "status"))
-            )
-        ]
-        if not query:
-            filtered = [
-                row
-                for row in self.report
-                if self.filter_status == "todos" or row.get("status") == self.filter_status
-            ]
-        stats = self._report_stats()
+        filtered = self._filtered_report()
         total = len(self.report)
-        accuracy = round((stats["ok"] / total) * 100) if total else 0
-        self.report_stats_label.configure(
-            text=(
-                f"Total: {stats['todos']}   OK: {stats['ok']}   "
-                f"Faltas: {stats['falta']}   Sobras: {stats['sobra']}   "
-                f"Não bipados: {stats['não bipado']}   Acurácia: {accuracy}%"
-            )
-        )
+        for status, button in self.filter_buttons.items():
+            button.set_active(status == self.filter_status)
+        self._draw_summary()
         for row in filtered[:MAX_RENDER_ROWS]:
             self.report_tree.insert(
                 "",
@@ -803,11 +1059,15 @@ class AuditoriaApp:
                 values=tuple(row.get(field, "") for field in REPORT_FIELDS),
                 tags=(str(row.get("status", "")),),
             )
-        self.report_count_label.configure(
-            text=f"{len(filtered)} de {total} itens" if len(filtered) != total else f"{total} itens"
+        self.report_count_label.set_text(
+            f"— {len(filtered)} de {total} itens" if len(filtered) != total else f"— {total} itens"
         )
-        if len(filtered) > MAX_RENDER_ROWS:
-            self.status.set(f"Mostrando {MAX_RENDER_ROWS} de {len(filtered)} resultados. Refine a pesquisa.")
+        self.report_tree.set_empty("" if filtered else "Nenhum item encontrado.")
+        self.status.set(
+            f"Mostrando {MAX_RENDER_ROWS} de {len(filtered)} resultados. Refine a pesquisa."
+            if len(filtered) > MAX_RENDER_ROWS
+            else ""
+        )
 
     def _filtered_report(self) -> list[dict[str, object]]:
         query = normalize_search(self.report_search.get())
@@ -950,21 +1210,46 @@ class AuditoriaApp:
     def show_bank(self) -> None:
         self.current_screen = "banco"
         self._clear_content()
-        actions = ttk.Frame(self.content)
-        actions.pack(fill=X, pady=(0, 8))
-        ttk.Button(actions, text="ADICIONAR PRODUTO", command=lambda: self.edit_product(None)).pack(side=LEFT, padx=3)
-        ttk.Button(actions, text="SALVAR ALTERAÇÕES", command=self.save_bank_as).pack(side=LEFT, padx=3)
-        ttk.Button(actions, text="APAGAR SELECIONADOS", command=self.delete_selected_products).pack(side=LEFT, padx=3)
-        ttk.Label(actions, text="Pesquisar:").pack(side=LEFT, padx=(14, 4))
-        ttk.Entry(actions, textvariable=self.bank_search, width=36).pack(side=LEFT)
-        self.bank_info = ttk.Label(actions, text="")
-        self.bank_info.pack(side=RIGHT)
-        table_frame = ttk.Frame(self.content)
-        table_frame.pack(fill=BOTH, expand=True)
-        self.bank_tree = self._tree(
-            table_frame,
-            (("ean", "EAN", 140), ("codigo", "Código", 140), ("descricao", "Descrição", 600), ("qtd", "Qtd. RMS", 100)),
+        bar = self._subbar()
+        ui.Button(
+            bar, "ADICIONAR PRODUTO", lambda: self.edit_product(None), kind="verde", icon="mais"
+        ).pack(side=LEFT, padx=(0, 6))
+        ui.Button(bar, "SALVAR ALTERAÇÕES", self.save_bank_as, kind="vermelho", icon="salvar").pack(
+            side=LEFT, padx=(0, 6)
         )
+        delete_button = ui.Button(
+            bar, "APAGAR SELECIONADOS", self.delete_selected_products, kind="vermelho", icon="apagar"
+        )
+        delete_button.set_enabled(False)
+        delete_button.pack(side=LEFT, padx=(0, 14))
+        self.bank_info = Label(bar, bg=ui.BRANCO, fg=ui.AZUL, font=(ui.FONTE, -12), justify="right")
+        self.bank_info.pack(side=RIGHT)
+        self.search_field = ui.Field(
+            bar, self.bank_search, width=240, radius=16, icon=True, size=12,
+            placeholder="Pesquisar EAN, código ou descrição...",
+        )
+        self.search_field.pack(side=LEFT, fill=X, expand=True, padx=(0, 18))
+        ui.separator(self.content).pack(fill=X)
+
+        self.bank_tree = self._table(
+            (
+                ("ean", "EAN", 190),
+                ("codigo", "CÓDIGO", 270),
+                ("descricao", "DESCRIÇÃO", 370),
+                ("qtd", "QTD RMS", 310),
+                ("acoes", "AÇÕES", 190),
+            ),
+            "caixa",
+            selectable=True,
+        )
+
+        def act(iid, position) -> None:
+            if position < 0.5:
+                self.edit_product(self._bank_rows[iid])
+            else:
+                self.delete_selected_products()
+
+        self._bind_selection(self.bank_tree, delete_button, act)
         self.bank_tree.bind("<Double-1>", self.edit_selected_product)
         self.refresh_bank()
 
@@ -992,15 +1277,35 @@ class AuditoriaApp:
                 "",
                 END,
                 iid=iid,
-                values=(product.get("ean", ""), product.get("codigo", ""), product.get("descricao", ""), product.get("qtd", 0)),
+                values=(
+                    UNCHECKED, product.get("ean", ""), product.get("codigo", ""),
+                    product.get("descricao", ""), product.get("qtd", 0), "✎ Editar     ✕ Apagar",
+                ),
             )
-        if hasattr(self, "bank_info"):
-            dirty = " • ALTERAÇÕES NÃO SALVAS" if self.bank_dirty else ""
-            self.bank_info.configure(text=f"{len(self.products)} produtos{dirty}")
-        if len(filtered) > MAX_RENDER_ROWS:
-            self.status.set(f"Mostrando {MAX_RENDER_ROWS} de {len(filtered)} produtos. Refine a pesquisa.")
+        filename = Path(str(self.config.get("banco_txt") or "")).name or "(nenhum arquivo)"
+        if len(filename) > 28:
+            filename = f"{filename[:25]}..."
+        dirty = "\nALTERAÇÕES NÃO SALVAS" if self.bank_dirty else ""
+        self.bank_info.configure(text=f"Banco: {filename} • {len(self.products)} produtos{dirty}")
+        empty = (
+            'Nenhum produto no banco. Clique em "ADICIONAR PRODUTO" para começar.'
+            if not self.products
+            else "Nenhum produto encontrado."
+        )
+        self.bank_tree.set_empty("" if filtered else empty)
+        self.bank_tree.sync_selection()
+        self.status.set(
+            f"Mostrando {MAX_RENDER_ROWS} de {len(filtered)} produtos. Refine a pesquisa."
+            if len(filtered) > MAX_RENDER_ROWS
+            else ""
+        )
 
-    def edit_selected_product(self, _event=None) -> None:
+    def edit_selected_product(self, event=None) -> None:
+        if event is not None and (
+            not self.bank_tree.identify_row(event.y)
+            or self.bank_tree.identify_column(event.x) in ("#1", "#6")
+        ):
+            return
         selection = self.bank_tree.selection()
         if selection:
             self.edit_product(self._bank_rows[selection[0]])
@@ -1012,7 +1317,9 @@ class AuditoriaApp:
         dialog.transient(self.root)
         dialog.grab_set()
         dialog.resizable(False, False)
-        frame = ttk.Frame(dialog, padding=16)
+        dialog.configure(bg=ui.BRANCO)
+        ui.stripe(dialog).pack(fill=X)
+        frame = Frame(dialog, bg=ui.BRANCO, padx=22, pady=16)
         frame.pack(fill=BOTH, expand=True)
         variables = {
             "EAN": StringVar(value=str((product or {}).get("ean", ""))),
@@ -1022,17 +1329,19 @@ class AuditoriaApp:
         }
         entries = []
         for row, (label, variable) in enumerate(variables.items()):
-            ttk.Label(frame, text=label).grid(row=row, column=0, sticky="w", pady=5)
-            entry = ttk.Entry(frame, textvariable=variable, width=42)
-            entry.grid(row=row, column=1, padx=(12, 0), pady=5)
-            entries.append(entry)
+            Label(frame, text=label, bg=ui.BRANCO, fg=ui.AZUL, font=(ui.FONTE, -13, "bold")).grid(
+                row=row, column=0, sticky="w", pady=3
+            )
+            field = ui.Field(frame, variable, width=330)
+            field.grid(row=row, column=1, padx=(12, 0), pady=3)
+            entries.append(field.entry)
         error_text = StringVar()
-        ttk.Label(frame, textvariable=error_text, foreground="#b00020").grid(
+        Label(frame, textvariable=error_text, bg=ui.BRANCO, fg=ui.VERMELHO, font=(ui.FONTE, -12)).grid(
             row=len(variables), column=0, columnspan=2, sticky="w"
         )
-        buttons = ttk.Frame(frame)
-        buttons.grid(row=len(variables) + 1, column=0, columnspan=2, sticky="e", pady=(10, 0))
-        ttk.Button(buttons, text="CANCELAR", command=dialog.destroy).pack(side=RIGHT, padx=3)
+        buttons = Frame(frame, bg=ui.BRANCO)
+        buttons.grid(row=len(variables) + 1, column=0, columnspan=2, sticky="e", pady=(8, 0))
+        ui.Button(buttons, "CANCELAR", dialog.destroy).pack(side=RIGHT, padx=3)
 
         def save() -> None:
             ean = variables["EAN"].get().strip()
@@ -1071,9 +1380,10 @@ class AuditoriaApp:
                 dialog.destroy()
                 self.refresh_bank()
 
-        ttk.Button(buttons, text="SALVAR", command=save).pack(side=RIGHT, padx=3)
+        ui.Button(buttons, "SALVAR", save, kind="verde").pack(side=RIGHT, padx=3)
         entries[0].focus_set()
         dialog.bind("<Return>", lambda _event: save())
+        dialog.bind("<Escape>", lambda _event: dialog.destroy())
 
     def delete_selected_products(self) -> None:
         selected = [self._bank_rows[iid] for iid in self.bank_tree.selection()]
@@ -1132,21 +1442,59 @@ class AuditoriaApp:
     def show_config(self) -> None:
         self.current_screen = "config"
         self._clear_content()
-        ttk.Label(self.content, text="CONFIGURAÇÕES", font=("Segoe UI", 17, "bold")).pack(anchor="w", pady=(5, 15))
-        ttk.Label(self.content, text="Arquivo do banco de produtos (.txt):").pack(anchor="w")
-        path_bar = ttk.Frame(self.content)
-        path_bar.pack(fill=X, pady=(5, 14))
+        background = ui.Gradient(self.content)
+        background.pack(fill=BOTH, expand=True)
+
+        card = Frame(background, bg=ui.BRANCO)
+        body = Frame(card, bg=ui.BRANCO, padx=36)
+        body.pack(fill=BOTH, expand=True, pady=(20, 8))
+        Label(
+            body, text="\u2009".join("CONFIGURAÇÕES"), bg=ui.BRANCO, fg=ui.AZUL, font=(ui.FONTE, -22, "bold")
+        ).pack()
+        Frame(body, bg=ui.VERMELHO, width=60, height=3).pack(pady=(8, 20))
+
+        label_style = {"bg": ui.BRANCO, "fg": ui.AZUL, "font": (ui.FONTE, -13, "bold")}
+        Label(body, text="Arquivo do banco de produtos (.txt):", **label_style).pack(anchor="w")
+        hint = Frame(body, bg="#2b7edb")
+        hint.pack(fill=X, pady=(5, 8))
+        Label(
+            hint, text='Formato: EAN|Código|Descrição|Qtd (aceita colunas vazias e "1,000")',
+            bg=ui.FUNDO_CLARO, fg="#6b7689", font=(ui.FONTE, -11, "italic"), anchor="w", padx=10, pady=5,
+        ).pack(fill=X, padx=(3, 0))
+        path_bar = Frame(body, bg=ui.BRANCO)
+        path_bar.pack(fill=X, pady=(0, 18))
         self.config_path = StringVar(value=str(self.config.get("banco_txt") or ""))
-        ttk.Entry(path_bar, textvariable=self.config_path).pack(side=LEFT, fill=X, expand=True, padx=(0, 6))
-        ttk.Button(path_bar, text="SELECIONAR…", command=self.choose_bank_file).pack(side=RIGHT)
-        ttk.Label(self.content, text="Nome da loja:").pack(anchor="w")
+        ui.Button(path_bar, "SELECIONAR...", self.choose_bank_file).pack(side=RIGHT, padx=(6, 0))
+        ui.Field(path_bar, self.config_path, width=300, height=39).pack(side=LEFT, fill=X, expand=True)
+
+        Label(body, text="Nome da loja:", **label_style).pack(anchor="w")
         self.config_store = StringVar(value=str(self.config.get("loja") or ""))
-        ttk.Entry(self.content, textvariable=self.config_store, width=50).pack(anchor="w", pady=(5, 14))
-        ttk.Button(self.content, text="SALVAR CONFIGURAÇÕES", command=self.save_config).pack(anchor="w")
-        self.config_status = StringVar(
-            value=f"{len(self.products)} produtos carregados."
-        )
-        ttk.Label(self.content, textvariable=self.config_status).pack(anchor="w", pady=10)
+        ui.Field(body, self.config_store, width=300, height=39).pack(fill=X, pady=(5, 20))
+        ui.Button(
+            body, "SALVAR CONFIGURAÇÕES", self.save_config, kind="verde", height=38, padx=33, size=13
+        ).pack()
+        self.config_status = StringVar(value="")
+        Label(
+            body, textvariable=self.config_status, bg=ui.BRANCO, fg=ui.AZUL, font=(ui.FONTE, -12),
+            wraplength=600,
+        ).pack(pady=(8, 0))
+
+        def paint(canvas, width, _height) -> None:
+            left, top = (width - 720) // 2, 14
+            ui.rounded_rect(canvas, left, top, left + 720, top + card.winfo_reqheight() + 28, 14, ui.BRANCO)
+            ui.paint_stripe(canvas, left + 30, top, left + 690, 4)
+            canvas.create_window(width / 2, top + 14, window=card, anchor="n", width=692)
+
+        background.painter = paint
+        # A mensagem de status muda a altura do cartão, então o fundo é redesenhado.
+        drawn_height = [0]
+
+        def resize(event) -> None:
+            if event.height != drawn_height[0]:
+                drawn_height[0] = event.height
+                background.after_idle(lambda: background.winfo_exists() and background.redraw())
+
+        card.bind("<Configure>", resize)
 
     def choose_bank_file(self) -> None:
         path = filedialog.askopenfilename(
@@ -1173,7 +1521,7 @@ class AuditoriaApp:
             self.bank_dirty = False
 
         if self._apply("configurações alteradas", mutate):
-            self.store_label.configure(text=store)
+            self._draw_logo()
             self.config_status.set(f"Configurações salvas. {len(products)} produtos carregados.")
             self.status.set("Configurações salvas.")
 

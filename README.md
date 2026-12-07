@@ -53,7 +53,9 @@ ponto e vírgula e quantidades com vírgula decimal.
 - Conferência com classificação **OK**, **FALTA**, **SOBRA** e **NÃO BIPADO**.
 - Consulta, inclusão, edição e exclusão de produtos do banco.
 - Filtros e pesquisa no relatório; exportação em PDF, CSV ou TXT e impressão.
-- Desfazer/refazer as últimas ações.
+- Desfazer/refazer as últimas ações (`Ctrl+Z` / `Ctrl+Y`).
+- Atalhos de pesquisa: `Ctrl+F` para pesquisar e `Esc` para limpar.
+- Na coleta, dois cliques em um item alteram a quantidade.
 
 Configurações, bipagens e relatório ficam em
 `%USERPROFILE%\.auditoria_magazan\` no computador local. Esses dados não são
