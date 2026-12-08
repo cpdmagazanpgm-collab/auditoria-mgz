@@ -29,14 +29,25 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements-build.txt
-      - name: Install Inno Setup
+      - name: Install or locate Inno Setup
         shell: pwsh
         run: |
-          choco install innosetup --no-progress -y
-          $compiler = Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Inno Setup 6\ISCC.exe'
-          if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
+          $compiler = (Get-Command "ISCC.exe" -ErrorAction SilentlyContinue).Source
+          if (-not $compiler) {
+            $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+            $candidate = Join-Path $programFilesX86 'Inno Setup 6\ISCC.exe'
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+              $compiler = $candidate
+            }
+          }
+          if (-not $compiler) {
+            choco install innosetup --no-progress -y
+            $compiler = (Get-Command "ISCC.exe" -ErrorAction SilentlyContinue).Source
+          }
+          if (-not $compiler) {
             throw "Inno Setup 6 não foi encontrado após a instalação."
           }
+          Write-Output "Compilador Inno Setup: $compiler"
       - name: Run automated tests
         run: python -m unittest discover -s tests -v
       - name: Generate Windows version resource
