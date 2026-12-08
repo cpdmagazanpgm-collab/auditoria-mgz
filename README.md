@@ -9,7 +9,7 @@ aplicativo não precisa ter Python instalado.
 A distribuição oficial é publicada em **GitHub Releases**:
 
 1. Abra [Releases](https://github.com/cpdmagazanpgm-collab/auditoria-mgz/releases).
-2. Baixe `AuditoriaMagazan-Windows.zip` da versão desejada.
+2. Baixe `AuditoriaMagazan-Windows.zip` e `SHA256SUMS.txt` da versão desejada.
 3. (Recomendado) Compare o SHA-256 do ZIP com o valor publicado em
    `SHA256SUMS.txt`.
 4. Extraia o ZIP inteiro. Não mova arquivos internos para fora da pasta
