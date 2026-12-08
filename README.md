@@ -139,7 +139,6 @@ dependência antes de redistribuir o aplicativo.
 - `src\`: código-fonte Python.
 - `tests\`: testes automatizados.
 - `scripts\`: geração de metadados e scripts de build/empacotamento.
-- `packaging\`: recursos de identidade do executável.
 - `.github\workflows\`: build automático e publicação de Releases.
 - `docs\`: documentação complementar.
 - `legacy\electron-runtime\`: código-fonte antigo do Electron; arquivos
