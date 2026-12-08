@@ -12,14 +12,17 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 
 if not defined APP_VERSION set "APP_VERSION=0.1.0"
-".venv\Scripts\python.exe" scripts\write_version_info.py "%APP_VERSION%" "build\AuditoriaMagazan-version.txt"
+set "VERSION_INFO=%TEMP%\AuditoriaMagazan-version.txt"
+".venv\Scripts\python.exe" scripts\write_version_info.py "%APP_VERSION%" "%VERSION_INFO%"
 if errorlevel 1 exit /b 1
 
 ".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onedir --windowed ^
-  --version-file "build\AuditoriaMagazan-version.txt" ^
+  --version-file "%VERSION_INFO%" ^
   --exclude-module numpy --exclude-module PIL --exclude-module reportlab.graphics ^
   --name AuditoriaMagazan src\auditoria_magazan.py
 if errorlevel 1 exit /b 1
+
+if exist "%VERSION_INFO%" del "%VERSION_INFO%"
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\package_windows.ps1"
 if errorlevel 1 exit /b 1
