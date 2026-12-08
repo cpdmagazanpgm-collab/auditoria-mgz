@@ -1,29 +1,38 @@
 AUDITORIA MAGAZAN - Versao Python
 ================================
 
-Para executar em outro computador Windows:
+DISTRIBUICAO WINDOWS
 
-1. Abra Actions no repositorio do GitHub e selecione a execucao mais recente
-   de "Build Windows app".
-2. Baixe o artefato AuditoriaMagazan-Windows, extraia o ZIP e execute
-   AuditoriaMagazan.exe.
-3. Na primeira execucao, abra CONFIGURACOES, selecione o banco TXT e salve.
+1. Baixe AuditoriaMagazan-Windows.zip na pagina Releases do repositorio.
+2. Confira o SHA-256 usando SHA256SUMS.txt.
+3. Extraia o ZIP inteiro e execute AuditoriaMagazan.exe dentro da pasta
+   AuditoriaMagazan. Nao mova nem remova os arquivos auxiliares.
+4. Na primeira execucao, abra CONFIGURACOES, selecione o banco TXT e salve.
 
-Para compilar a partir do codigo com Python 3.11 ou superior:
+COMPILACAO LOCAL
+
+Com Python 3.11 ou superior:
 
   py -m venv .venv
-  .\.venv\Scripts\Activate.ps1
+  .\\.venv\\Scripts\\Activate.ps1
+  python -m pip install --upgrade pip
   python -m pip install -r requirements-build.txt
-  .\scripts\build_windows.bat
+  .\\scripts\\build_windows.bat
 
-O script em scripts\ tambem cria a .venv se ela nao existir. O executavel sera
-criado em dist\AuditoriaMagazan.exe. Consulte README.md para
-detalhes sobre o formato do banco, a compilacao e os recursos do aplicativo.
+O build gera dist\\AuditoriaMagazan\\AuditoriaMagazan.exe,
+dist\\AuditoriaMagazan-Windows.zip e dist\\SHA256SUMS.txt.
+Defina APP_VERSION antes de compilar para gravar a versao nos metadados
+Windows (exemplo: $env:APP_VERSION = "1.2.3").
 
-Se o banco salvo nao existir neste computador, CONFIGURACOES sera aberta para
-selecionar o arquivo TXT disponivel.
+ASSINATURA DIGITAL
+
+A assinatura Authenticode e opcional e exige certificado de assinatura de
+codigo valido. Configure os secrets WINDOWS_CERTIFICATE_BASE64 e
+WINDOWS_CERTIFICATE_PASSWORD nas configuracoes do repositorio GitHub.
+Sem certificado, o build continua funcionando, mas o executavel fica sem
+assinatura. Nunca armazene o PFX ou a senha no repositorio.
 
 Os dados locais ficam em:
-  %USERPROFILE%\.auditoria_magazan\
+  %USERPROFILE%\\.auditoria_magazan\\
 
-Documentacao completa: ..\README.md
+Documentacao completa: ..\\README.md
