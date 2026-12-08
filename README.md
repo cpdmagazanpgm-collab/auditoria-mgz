@@ -63,6 +63,14 @@ Para conferir o hash do ZIP:
 Get-FileHash .\AuditoriaMagazan-Windows.zip -Algorithm SHA256
 ```
 
+Depois de extrair o pacote, para conferir o hash do executável:
+
+```powershell
+Get-FileHash .\AuditoriaMagazan\AuditoriaMagazan.exe -Algorithm SHA256
+```
+
+Compare cada valor com a linha correspondente em `SHA256SUMS.txt`.
+
 ## Alertas de antivírus
 
 Uma detecção heurística ou genérica, isoladamente, não prova que um arquivo
