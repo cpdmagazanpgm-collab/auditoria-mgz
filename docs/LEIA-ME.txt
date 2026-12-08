@@ -1,38 +1,46 @@
-AUDITORIA MAGAZAN - Versao Python
-================================
+AUDITORIA MAGAZAN - INSTALADOR WINDOWS
+=======================================
 
-DISTRIBUICAO WINDOWS
+INSTALACAO RECOMENDADA
 
-1. Baixe AuditoriaMagazan-Windows.zip na pagina Releases do repositorio.
-2. Confira o SHA-256 usando SHA256SUMS.txt.
-3. Extraia o ZIP inteiro e execute AuditoriaMagazan.exe dentro da pasta
-   AuditoriaMagazan. Nao mova nem remova os arquivos auxiliares.
-4. Na primeira execucao, abra CONFIGURACOES, selecione o banco TXT e salve.
+1. Baixe AuditoriaMagazan-Setup.exe e SHA256SUMS.txt na pagina Releases.
+2. Confira o hash SHA-256 do instalador.
+3. Execute o instalador. Ele instala no perfil do usuario, sem exigir
+   administrador, e oferece um atalho na area de trabalho.
+4. Abra o Auditoria Magazan pelo menu Iniciar ou pela area de trabalho.
+5. Na primeira execucao, abra CONFIGURACOES, selecione o banco TXT e salve.
+
+O desinstalador fica disponivel em Aplicativos instalados do Windows.
+Desinstalar o programa nao apaga os dados locais do usuario em:
+  %USERPROFILE%\.auditoria_magazan\
+
+VERSAO PORTATIL
+
+Baixe AuditoriaMagazan-Windows.zip, extraia a pasta inteira e execute
+AuditoriaMagazan.exe dentro da pasta AuditoriaMagazan. Nao remova os
+arquivos auxiliares.
 
 COMPILACAO LOCAL
 
-Com Python 3.11 ou superior:
+Requisitos: Python 3.11 ou superior e Inno Setup 6 instalados no Windows.
 
   py -m venv .venv
-  .\\.venv\\Scripts\\Activate.ps1
+  .\.venv\Scripts\Activate.ps1
   python -m pip install --upgrade pip
   python -m pip install -r requirements-build.txt
-  .\\scripts\\build_windows.bat
+  .\scripts\build_windows.bat
 
-O build gera dist\\AuditoriaMagazan\\AuditoriaMagazan.exe,
-dist\\AuditoriaMagazan-Windows.zip e dist\\SHA256SUMS.txt.
-Defina APP_VERSION antes de compilar para gravar a versao nos metadados
-Windows (exemplo: $env:APP_VERSION = "1.2.3").
+Arquivos gerados:
+  dist\AuditoriaMagazan-Setup.exe
+  dist\AuditoriaMagazan-Windows.zip
+  dist\SHA256SUMS.txt
 
 ASSINATURA DIGITAL
 
-A assinatura Authenticode e opcional e exige certificado de assinatura de
-codigo valido. Configure os secrets WINDOWS_CERTIFICATE_BASE64 e
-WINDOWS_CERTIFICATE_PASSWORD nas configuracoes do repositorio GitHub.
-Sem certificado, o build continua funcionando, mas o executavel fica sem
-assinatura. Nunca armazene o PFX ou a senha no repositorio.
+O workflow pode assinar o EXE e o instalador com Authenticode. Configure os
+Actions Secrets WINDOWS_CERTIFICATE_BASE64 e WINDOWS_CERTIFICATE_PASSWORD
+com um certificado de assinatura de codigo valido. Sem esses Secrets, os
+arquivos serao gerados sem assinatura digital. Nunca armazene PFX ou senha
+no repositorio.
 
-Os dados locais ficam em:
-  %USERPROFILE%\\.auditoria_magazan\\
-
-Documentacao completa: ..\\README.md
+Documentacao completa: ..\README.md
