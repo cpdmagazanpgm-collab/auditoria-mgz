@@ -10,8 +10,14 @@ código-fonte ou versões derivadas do programa.
 
 A disponibilização pública do repositório para consulta não constitui
 concessão de licença de código aberto nem transfere direitos de propriedade
-intelectual. Nenhum direito é concedido além daqueles que a legislação
-aplicável não permite restringir.
+intelectual.
+
+Ao baixar uma versão binária oficial, o usuário recebe uma licença limitada,
+não exclusiva e não transferível para instalar e executar essa versão para
+suas atividades internas. Essa permissão não autoriza redistribuir o
+executável, sublicenciá-lo, comercializá-lo, remover avisos de titularidade
+ou criar versões derivadas. Nenhum outro direito é concedido além daqueles
+que a legislação aplicável não permite restringir.
 
 O aplicativo utiliza componentes e bibliotecas de terceiros. Esses
 componentes não passam a ser propriedade da CPD Magazan e permanecem
