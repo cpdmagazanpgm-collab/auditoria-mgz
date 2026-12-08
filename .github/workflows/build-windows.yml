@@ -102,7 +102,6 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/package_windows.ps1
-          if ($LASTEXITCODE -ne 0) { throw "Falha ao empacotar o aplicativo." }
 
       - name: Upload Windows distribution
         uses: actions/upload-artifact@v4
