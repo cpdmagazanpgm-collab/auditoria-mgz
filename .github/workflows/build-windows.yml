@@ -105,7 +105,7 @@ jobs:
         shell: pwsh
         run: ./scripts/package_windows.ps1
       - name: Upload Windows distribution
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: AuditoriaMagazan-Windows
           path: |
