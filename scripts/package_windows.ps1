@@ -21,8 +21,13 @@ if (Test-Path -LiteralPath $zipPath) {
 }
 
 Compress-Archive -Path $distributionDirectory -DestinationPath $zipPath -CompressionLevel Optimal
-$hash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-Set-Content -LiteralPath $checksumPath -Value "$hash  AuditoriaMagazan-Windows.zip" -Encoding ascii
+$zipHash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+$exeHash = (Get-FileHash -LiteralPath $executablePath -Algorithm SHA256).Hash.ToLowerInvariant()
+@(
+    "$zipHash  AuditoriaMagazan-Windows.zip"
+    "$exeHash  AuditoriaMagazan/AuditoriaMagazan.exe"
+) | Set-Content -LiteralPath $checksumPath -Encoding ascii
 
 Write-Output "Pacote: $zipPath"
-Write-Output "SHA-256: $hash"
+Write-Output "SHA-256 ZIP: $zipHash"
+Write-Output "SHA-256 EXE: $exeHash"
