@@ -52,8 +52,21 @@ jobs:
           --exclude-module numpy --exclude-module PIL --exclude-module reportlab.graphics
           --name AuditoriaMagazan src/auditoria_magazan.py
 
+      - name: Check signing configuration
+        id: signing
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if ($env:WINDOWS_CERTIFICATE_BASE64 -and $env:WINDOWS_CERTIFICATE_PASSWORD) {
+            "enabled=true" >> $env:GITHUB_OUTPUT
+          } else {
+            "enabled=false" >> $env:GITHUB_OUTPUT
+          }
+
       - name: Sign executable (optional certificate)
-        if: env.WINDOWS_CERTIFICATE_BASE64 != '' && env.WINDOWS_CERTIFICATE_PASSWORD != ''
+        if: steps.signing.outputs.enabled == 'true'
         shell: pwsh
         env:
           WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
@@ -82,7 +95,7 @@ jobs:
           }
 
       - name: Report unsigned build when certificate is not configured
-        if: env.WINDOWS_CERTIFICATE_BASE64 == '' || env.WINDOWS_CERTIFICATE_PASSWORD == ''
+        if: steps.signing.outputs.enabled != 'true'
         run: echo "::warning::Executável gerado sem assinatura digital. Configure WINDOWS_CERTIFICATE_BASE64 e WINDOWS_CERTIFICATE_PASSWORD para habilitar Authenticode."
 
       - name: Package application and SHA-256 checksum
