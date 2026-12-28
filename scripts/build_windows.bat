@@ -15,7 +15,7 @@ set "VERSION_INFO=%TEMP%\AuditoriaMagazan-version.txt"
 if errorlevel 1 exit /b 1
 ".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onedir --windowed ^
   --version-file "%VERSION_INFO%" ^
-  --exclude-module numpy --exclude-module PIL --exclude-module reportlab.graphics ^
+  --exclude-module numpy --exclude-module PIL --collect-all reportlab ^
   --name AuditoriaMagazan src\auditoria_magazan.py
 if errorlevel 1 exit /b 1
 if exist "%VERSION_INFO%" del "%VERSION_INFO%"
