@@ -1134,7 +1134,7 @@ class AuditoriaApp:
             )
             from xml.sax.saxutils import escape
         except ImportError as error:
-            raise ImportError("A biblioteca reportlab não está instalada. Execute o script de build.") from error
+            raise ImportError(f"A biblioteca reportlab não está instalada. Execute o script de build.\nDetalhe: {error}") from error
 
         stats = self._report_stats()
         styles = getSampleStyleSheet()
