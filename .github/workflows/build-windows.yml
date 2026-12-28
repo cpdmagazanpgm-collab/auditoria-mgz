@@ -65,7 +65,7 @@ jobs:
         run: >-
           python -m PyInstaller --noconfirm --clean --onedir --windowed
           --version-file "$env:RUNNER_TEMP\AuditoriaMagazan-version.txt"
-          --exclude-module numpy --exclude-module PIL --exclude-module reportlab.graphics
+          --exclude-module numpy --exclude-module PIL --collect-all reportlab
           --name AuditoriaMagazan src/auditoria_magazan.py
       - name: Check signing configuration
         id: signing
