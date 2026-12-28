@@ -15,10 +15,13 @@ set "VERSION_INFO=%TEMP%\AuditoriaMagazan-version.txt"
 if errorlevel 1 exit /b 1
 ".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --onedir --windowed ^
   --version-file "%VERSION_INFO%" ^
-  --exclude-module numpy --exclude-module PIL --collect-all reportlab ^
+  --exclude-module numpy --collect-all PIL --collect-all reportlab ^
   --name AuditoriaMagazan src\auditoria_magazan.py
 if errorlevel 1 exit /b 1
 if exist "%VERSION_INFO%" del "%VERSION_INFO%"
+
+powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\verify_pdf_runtime.ps1"
+if errorlevel 1 exit /b 1
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\build_installer.ps1" -AppVersion "%APP_VERSION%"
 if errorlevel 1 exit /b 1

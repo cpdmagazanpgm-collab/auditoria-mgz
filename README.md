@@ -3,6 +3,8 @@
 Aplicativo Windows para bipagem de produtos e conferência com o banco RMS.
 A versão atual usa Python e Tkinter; o computador que apenas executa o
 aplicativo não precisa ter Python instalado.
+O instalador também inclui as bibliotecas necessárias para gerar e imprimir
+relatórios PDF; não é preciso instalar componentes adicionais.
 
 ## Instalar no Windows
 
