@@ -1201,7 +1201,18 @@ class AuditoriaApp:
         try:
             self.create_pdf(print_path, rows)
             if sys.platform == "win32":
-                os.startfile(str(print_path), "print")
+                try:
+                    os.startfile(str(print_path), "print")
+                except OSError as error:
+                    if getattr(error, "winerror", None) != 1155:
+                        raise
+                    os.startfile(str(print_path))
+                    messagebox.showinfo(
+                        "Imprimir relatório",
+                        "O relatório foi aberto no aplicativo padrão. "
+                        "Pressione Ctrl+P para imprimir.",
+                        parent=self.root,
+                    )
             else:
                 raise OSError("A impressão direta está disponível nesta versão para Windows.")
         except (OSError, ValueError, ImportError) as error:

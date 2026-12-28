@@ -1,7 +1,9 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from src import auditoria_magazan as app_module
 from src.auditoria_magazan import (
     AuditoriaApp,
     aggregate_scans,
@@ -103,6 +105,58 @@ class ReportTests(unittest.TestCase):
             path = Path(directory) / "relatorio.pdf"
             app.create_pdf(path, app.report)
             self.assertTrue(path.read_bytes().startswith(b"%PDF-"))
+
+    def test_print_report_opens_pdf_when_print_verb_is_unavailable(self):
+        class NoPrintVerbError(OSError):
+            winerror = 1155
+
+        app = object.__new__(AuditoriaApp)
+        app.root = object()
+        rows = [{"codigo": "A-1"}]
+        print_path = app_module.APP_DIR / "relatorio_impressao.pdf"
+        with (
+            patch.object(app, "_filtered_report", return_value=rows),
+            patch.object(app, "create_pdf") as create_pdf,
+            patch.object(
+                app_module.os,
+                "startfile",
+                create=True,
+                side_effect=[NoPrintVerbError(), None],
+            ) as startfile,
+            patch.object(app_module.sys, "platform", "win32"),
+            patch.object(app_module.messagebox, "showinfo") as showinfo,
+            patch.object(app_module.messagebox, "showerror") as showerror,
+        ):
+            app.print_report()
+
+        create_pdf.assert_called_once_with(print_path, rows)
+        self.assertEqual(startfile.call_count, 2)
+        self.assertEqual(startfile.call_args_list[0].args, (str(print_path), "print"))
+        self.assertEqual(startfile.call_args_list[1].args, (str(print_path),))
+        showinfo.assert_called_once()
+        showerror.assert_not_called()
+
+    def test_print_report_does_not_hide_other_print_errors(self):
+        app = object.__new__(AuditoriaApp)
+        app.root = object()
+        with (
+            patch.object(app, "_filtered_report", return_value=[{"codigo": "A-1"}]),
+            patch.object(app, "create_pdf"),
+            patch.object(
+                app_module.os,
+                "startfile",
+                create=True,
+                side_effect=OSError("Falha de impressão"),
+            ) as startfile,
+            patch.object(app_module.sys, "platform", "win32"),
+            patch.object(app_module.messagebox, "showinfo") as showinfo,
+            patch.object(app_module.messagebox, "showerror") as showerror,
+        ):
+            app.print_report()
+
+        startfile.assert_called_once()
+        showinfo.assert_not_called()
+        showerror.assert_called_once()
 
 
 class PersistenceTests(unittest.TestCase):
