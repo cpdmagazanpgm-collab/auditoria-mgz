@@ -8,7 +8,7 @@ Tamanhos de fonte negativos são em pixels.
 
 from __future__ import annotations
 
-from tkinter import END, Canvas, Entry, Frame, Text, font as tkfont
+from tkinter import END, Canvas, Entry, Frame, font as tkfont
 
 AZUL = "#0b2a64"
 AZUL_ESCURO = "#061a44"
@@ -265,55 +265,42 @@ class MenuButton(Canvas):
         )
 
 
-class SelectableLabel(Text):
-    """Texto estático que permite selecionar palavras arrastando o mouse e copiar."""
+class SelectableLabel(Entry):
+    """Rótulo somente leitura que permite arrastar o mouse e copiar o texto."""
 
     def __init__(self, parent, text="", textvariable=None, **kwargs):
         kwargs = dict(kwargs)
         kwargs.pop("anchor", None)
         kwargs.pop("padx", None)
         kwargs.pop("pady", None)
-        kwargs.pop("justify", None)
-        wraplength = kwargs.pop("wraplength", None)
+        kwargs.pop("wraplength", None)
         bg = kwargs.pop("bg", BRANCO)
         fg = kwargs.pop("fg", AZUL)
         font = kwargs.pop("font", (FONTE, -12))
+        initial = str(textvariable.get()) if textvariable is not None else str(text)
+        width = max(1, len(initial))
         super().__init__(
             parent,
+            textvariable=textvariable,
             bg=bg,
             fg=fg,
             font=font,
             relief="flat",
             borderwidth=0,
             highlightthickness=0,
-            height=3 if wraplength else 1,
-            wrap="word" if wraplength else "none",
             cursor="xterm",
-            takefocus=False,
-            padx=0,
-            pady=0,
+            readonlybackground=bg,
+            width=width,
+            justify=kwargs.pop("justify", "left"),
             **kwargs,
         )
-        self.configure(state="normal")
-        self.insert("1.0", str(textvariable.get()) if textvariable is not None else str(text))
-        self.configure(state="disabled")
-        self.bind("<Control-c>", lambda _event: self.event_generate("<<Copy>>"))
+        if textvariable is None:
+            self.insert(0, initial)
+        self.configure(state="readonly")
         self.bind("<Control-a>", self._select_all)
-        if textvariable is not None:
-            textvariable.trace_add("write", lambda *_args: self._set_text(textvariable.get()))
-
-    def _set_text(self, value):
-        self.configure(state="normal")
-        self.delete("1.0", END)
-        self.insert("1.0", str(value))
-        self.configure(state="disabled")
 
     def _select_all(self, _event):
-        self.configure(state="normal")
-        self.tag_add("sel", "1.0", "end-1c")
-        self.mark_set("insert", "1.0")
-        self.see("insert")
-        self.configure(state="disabled")
+        self.selection_range(0, END)
         return "break"
 
 
