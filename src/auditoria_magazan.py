@@ -19,6 +19,7 @@ from tkinter import (
     X,
     Y,
     Canvas,
+    Entry,
     Frame,
     Menu,
     StringVar,
@@ -523,6 +524,88 @@ class AuditoriaApp:
         tree.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side=RIGHT, fill=Y)
         tree.pack(side=LEFT, fill=BOTH, expand=True)
+
+        cell_editor = Entry(
+            tree,
+            relief="flat",
+            borderwidth=0,
+            highlightthickness=1,
+            highlightbackground=ui.AZUL_CLARO,
+            highlightcolor=ui.AZUL_CLARO,
+            bg=ui.BRANCO,
+            fg=ui.AZUL,
+            font=(ui.FONTE, -13),
+            readonlybackground=ui.BRANCO,
+        )
+        cell_editor.configure(state="readonly")
+        cell_editor.place_forget()
+
+        def hide_cell_editor(_event=None):
+            cell_editor.place_forget()
+
+        def show_cell_editor(event):
+            hide_cell_editor()
+            iid = tree.identify_row(event.y)
+            column_id = tree.identify_column(event.x)
+            if not iid or not column_id:
+                return
+            column_name = tree.column(column_id, "id")
+            if column_name in ("sel", "acoes"):
+                return
+            bbox = tree.bbox(iid, column_id)
+            if not bbox:
+                return
+            values = tree.item(iid, "values")
+            column_names = [name for name, _, _ in columns]
+            try:
+                value_index = column_names.index(column_name)
+            except ValueError:
+                return
+            if value_index >= len(values):
+                return
+            text = str(values[value_index])
+            cell_editor.configure(state="normal")
+            cell_editor.delete(0, END)
+            cell_editor.insert(0, text)
+            cell_editor.configure(state="readonly")
+            cell_editor.place(in_=tree, x=bbox[0], y=bbox[1], width=bbox[2], height=bbox[3])
+            cell_editor.focus_set()
+            cell_editor.icursor("@%d,%d" % (event.x - bbox[0], event.y - bbox[1]))
+
+        def copy_editor(_event=None):
+            if cell_editor.selection_present():
+                self.root.clipboard_clear()
+                self.root.clipboard_append(cell_editor.selection_get())
+            return "break"
+
+        def select_editor_word(event):
+            value = cell_editor.get()
+            index = cell_editor.index("@%d,%d" % (event.x, event.y))
+            start, end = index, index
+            while start > 0 and not value[start - 1].isspace():
+                start -= 1
+            while end < len(value) and not value[end].isspace():
+                end += 1
+            cell_editor.selection_range(start, end)
+            return "break"
+
+        def show_editor_context_menu(event):
+            if not cell_editor.selection_present():
+                return
+            menu = Menu(cell_editor, tearoff=0)
+            menu.add_command(label="Copiar", command=copy_editor)
+            menu.add_separator()
+            menu.add_command(label="Selecionar tudo", command=lambda: cell_editor.selection_range(0, END))
+            menu.tk_popup(event.x_root, event.y_root)
+
+        cell_editor.bind("<Control-c>", copy_editor)
+        cell_editor.bind("<Control-a>", lambda _event: (cell_editor.selection_range(0, END), "break")[1])
+        cell_editor.bind("<Double-1>", select_editor_word)
+        cell_editor.bind("<Button-3>", show_editor_context_menu)
+        cell_editor.bind("<FocusOut>", lambda _event: self.root.after_idle(hide_cell_editor))
+        tree.bind("<Button-1>", show_cell_editor, add="+")
+        tree.bind("<Button-3>", hide_cell_editor, add="+")
+        tree.bind("<Configure>", hide_cell_editor, add="+")
 
         # Divide a largura disponível na proporção das colunas, para nenhuma ficar fora da tela.
         fixed_width = sum(width for name, _, width in columns if name in ("sel", "acoes") and width < 100)

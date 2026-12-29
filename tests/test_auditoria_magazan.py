@@ -52,6 +52,25 @@ class BankParserTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
+    def test_table_has_native_cell_text_editor(self):
+        from tkinter import Frame, Tk
+
+        root = Tk()
+        root.withdraw()
+        app = object.__new__(AuditoriaApp)
+        app.root = root
+        app.content = Frame(root)
+        app.content.pack()
+        tree = app._table((("descricao", "DESCRIÇÃO", 300),), "lupa", selectable=False)
+        root.update()
+
+        editors = [
+            child for child in tree.winfo_children()
+            if isinstance(child, app_module.Entry)
+        ]
+        self.assertEqual(len(editors), 1)
+        root.destroy()
+
     def test_report_classifies_all_statuses_and_unknown_scans(self):
         products = [
             {"ean": "ean-ok", "codigo": "A", "descricao": "OK", "qtd": 2},

@@ -1120,6 +1120,11 @@ mark.search-hit {
 }
 /* overflow:hidden na tabela impede o sticky de funcionar */
 table { overflow: visible; border-radius: 0; }
+td {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+}
 thead th:first-child { border-top-left-radius: 8px; }
 thead th:last-child  { border-top-right-radius: 8px; }
 thead th { top: 0; z-index: 5; }
