@@ -20,6 +20,7 @@ from tkinter import (
     Y,
     Canvas,
     Frame,
+    Menu,
     StringVar,
     Tk,
     Toplevel,
@@ -547,7 +548,41 @@ class AuditoriaApp:
                 self.root.clipboard_append("\n".join(lines))
             return "break"
 
+        def show_cell_context_menu(event):
+            iid = tree.identify_row(event.y)
+            column_id = tree.identify_column(event.x)
+            if not iid:
+                return
+            tree.focus(iid)
+            tree.selection_set(iid)
+            column_name = tree.column(column_id, "id")
+            values = tree.item(iid, "values")
+            names = [name for name, _, _ in columns]
+            try:
+                column_index = names.index(column_name)
+            except ValueError:
+                column_index = -1
+
+            def copy_text(text):
+                self.root.clipboard_clear()
+                self.root.clipboard_append(text)
+
+            menu = Menu(tree, tearoff=0)
+            if 0 <= column_index < len(values):
+                menu.add_command(
+                    label="Copiar célula",
+                    command=lambda: copy_text(str(values[column_index])),
+                )
+            menu.add_command(
+                label="Copiar linha",
+                command=lambda: copy_text("\t".join(str(value) for value in values)),
+            )
+            menu.add_separator()
+            menu.add_command(label="Selecionar linha", command=lambda: tree.selection_set(iid))
+            menu.tk_popup(event.x_root, event.y_root)
+
         tree.bind("<Control-c>", copy_rows)
+        tree.bind("<Button-3>", show_cell_context_menu)
         tree.bind("<Configure>", fit_columns)
 
         empty = Canvas(area, height=160, bg=ui.BRANCO, highlightthickness=0)

@@ -8,7 +8,7 @@ Tamanhos de fonte negativos são em pixels.
 
 from __future__ import annotations
 
-from tkinter import END, Canvas, Entry, Frame, font as tkfont
+from tkinter import END, Canvas, Entry, Frame, Menu, font as tkfont
 
 AZUL = "#0b2a64"
 AZUL_ESCURO = "#061a44"
@@ -215,9 +215,9 @@ class MenuButton(Canvas):
 
     def __init__(self, parent, text, icon, command, kind="claro"):
         font = tkfont.Font(family=FONTE, size=-11, weight="bold")
-        width = max(72, max(font.measure(part) for part in text.split("\n")) + 10)
+        width = max(96, max(font.measure(part) for part in text.split("\n")) + 14)
         super().__init__(
-            parent, width=width, height=66, bg=parent.cget("bg"),
+            parent, width=width, height=82, bg=parent.cget("bg"),
             highlightthickness=0, borderwidth=0, takefocus=1, cursor="hand2",
         )
         self.text, self.icon, self.command, self.kind, self.font = text, icon, command, kind, font
@@ -255,12 +255,12 @@ class MenuButton(Canvas):
         if self.focus_displayof() is self:
             border = AZUL
         left = (self.tile_width - 66) // 2
-        rounded_rect(self, left, 4, left + 66, 49, 8, "#c3d0ea")
-        rounded_rect(self, left, 2, left + 66, 44, 8, top, bottom, outline=border)
+        rounded_rect(self, left, 4, left + 66, 53, 8, "#c3d0ea")
+        rounded_rect(self, left, 2, left + 66, 48, 8, top, bottom, outline=border)
         color = AZUL if self.enabled else "#8b9abb"
-        draw_icon(self, self.icon, left + 33, 23, 24, color)
+        draw_icon(self, self.icon, left + 33, 25, 24, color)
         self.create_text(
-            self.tile_width / 2, 50, text=self.text, anchor="n", justify="center",
+            self.tile_width / 2, 57, text=self.text, anchor="n", justify="center",
             fill=color, font=self.font,
         )
 
@@ -302,10 +302,35 @@ class SelectableLabel(Entry):
             self.insert(0, initial)
         self.configure(state="readonly")
         self.bind("<Control-a>", self._select_all)
+        self.bind("<Double-1>", self._double_click_word)
+        self.bind("<Button-3>", self._show_context_menu)
 
     def _select_all(self, _event):
         self.selection_range(0, END)
         return "break"
+
+    def _double_click_word(self, event):
+        self.selection_range(0, END)
+        index = self.index("@%d,%d" % (event.x, event.y))
+        if len(self.get()) <= 1:
+            return "break"
+        start = index
+        end = index
+        value = self.get()
+        while start > 0 and not value[start - 1].isspace():
+            start -= 1
+        while end < len(value) and not value[end].isspace():
+            end += 1
+        self.selection_range(start, end)
+        return "break"
+
+    def _show_context_menu(self, event):
+        self.focus_set()
+        menu = Menu(self, tearoff=0)
+        menu.add_command(label="Copiar", command=lambda: self.event_generate("<<Copy>>"), state="normal")
+        menu.add_separator()
+        menu.add_command(label="Selecionar tudo", command=lambda: self.selection_range(0, END))
+        menu.tk_popup(event.x_root, event.y_root)
 
 
 class Pill(Canvas):
@@ -343,6 +368,8 @@ class Field(Canvas):
             self, textvariable=variable, relief="flat", borderwidth=0, highlightthickness=0,
             bg=BRANCO, fg=AZUL, insertbackground=AZUL, font=font, justify=justify,
         )
+        self.entry.bind("<Control-a>", lambda _event: (self.entry.select_range(0, END), "break")[1])
+        self.entry.bind("<Button-3>", lambda event: self._show_entry_context_menu(event))
         self.hint = None
         if placeholder:
             self.hint = SelectableLabel(
@@ -391,6 +418,24 @@ class Field(Canvas):
         self.entry.delete(0, END)
         self.entry.insert(0, value)
         self._update_hint()
+
+    def _show_entry_context_menu(self, event):
+        self.entry.focus_set()
+        menu = Menu(self.entry, tearoff=0)
+        menu.add_command(
+            label="Recortar",
+            command=lambda: self.entry.event_generate("<<Cut>>"),
+            state="normal" if self.entry.selection_present() else "disabled",
+        )
+        menu.add_command(
+            label="Copiar",
+            command=lambda: self.entry.event_generate("<<Copy>>"),
+            state="normal" if self.entry.selection_present() else "disabled",
+        )
+        menu.add_command(label="Colar", command=lambda: self.entry.event_generate("<<Paste>>"))
+        menu.add_separator()
+        menu.add_command(label="Selecionar tudo", command=lambda: self.entry.select_range(0, END))
+        menu.tk_popup(event.x_root, event.y_root)
 
 
 class Gradient(Canvas):
