@@ -8,7 +8,7 @@ Tamanhos de fonte negativos são em pixels.
 
 from __future__ import annotations
 
-from tkinter import END, Canvas, Entry, Frame, Label, font as tkfont
+from tkinter import END, Canvas, Entry, Frame, Text, font as tkfont
 
 AZUL = "#0b2a64"
 AZUL_ESCURO = "#061a44"
@@ -217,7 +217,7 @@ class MenuButton(Canvas):
         font = tkfont.Font(family=FONTE, size=-11, weight="bold")
         width = max(72, max(font.measure(part) for part in text.split("\n")) + 10)
         super().__init__(
-            parent, width=width, height=76, bg=parent.cget("bg"),
+            parent, width=width, height=66, bg=parent.cget("bg"),
             highlightthickness=0, borderwidth=0, takefocus=1, cursor="hand2",
         )
         self.text, self.icon, self.command, self.kind, self.font = text, icon, command, kind, font
@@ -265,6 +265,59 @@ class MenuButton(Canvas):
         )
 
 
+class SelectableLabel(Text):
+    """Texto estático que permite selecionar palavras arrastando o mouse e copiar."""
+
+    def __init__(self, parent, text="", textvariable=None, **kwargs):
+        kwargs = dict(kwargs)
+        kwargs.pop("anchor", None)
+        kwargs.pop("padx", None)
+        kwargs.pop("pady", None)
+        wraplength = kwargs.pop("wraplength", None)
+        bg = kwargs.pop("bg", BRANCO)
+        fg = kwargs.pop("fg", AZUL)
+        font = kwargs.pop("font", (FONTE, -12))
+        justify = kwargs.pop("justify", "left")
+        super().__init__(
+            parent,
+            bg=bg,
+            fg=fg,
+            font=font,
+            relief="flat",
+            borderwidth=0,
+            highlightthickness=0,
+            height=3 if wraplength else 1,
+            wrap="word" if wraplength else "none",
+            cursor="xterm",
+            takefocus=False,
+            justify=justify,
+            padx=0,
+            pady=0,
+            **kwargs,
+        )
+        self.configure(state="normal")
+        self.insert("1.0", str(textvariable.get()) if textvariable is not None else str(text))
+        self.configure(state="disabled")
+        self.bind("<Control-c>", lambda _event: self.event_generate("<<Copy>>"))
+        self.bind("<Control-a>", self._select_all)
+        if textvariable is not None:
+            textvariable.trace_add("write", lambda *_args: self._set_text(textvariable.get()))
+
+    def _set_text(self, value):
+        self.configure(state="normal")
+        self.delete("1.0", END)
+        self.insert("1.0", str(value))
+        self.configure(state="disabled")
+
+    def _select_all(self, _event):
+        self.configure(state="normal")
+        self.tag_add("sel", "1.0", "end-1c")
+        self.mark_set("insert", "1.0")
+        self.see("insert")
+        self.configure(state="disabled")
+        return "break"
+
+
 class Pill(Canvas):
     """Etiqueta arredondada (contador e data)."""
 
@@ -302,7 +355,7 @@ class Field(Canvas):
         )
         self.hint = None
         if placeholder:
-            self.hint = Label(
+            self.hint = SelectableLabel(
                 self.entry, text=placeholder, bg=BRANCO, fg=CINZA, font=font,
                 borderwidth=0, padx=0, pady=0, anchor="w", cursor="xterm",
             )

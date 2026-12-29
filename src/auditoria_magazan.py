@@ -20,7 +20,6 @@ from tkinter import (
     Y,
     Canvas,
     Frame,
-    Label,
     StringVar,
     Tk,
     Toplevel,
@@ -338,8 +337,12 @@ class AuditoriaApp:
     def __init__(self, root: Tk) -> None:
         self.root = root
         self.root.title("Auditoria Magazan")
-        self.root.geometry("1280x780")
-        self.root.minsize(1180, 680)
+        screen_width = root.winfo_screenwidth()
+        screen_height = root.winfo_screenheight()
+        window_width = max(900, min(1280, round(screen_width * 0.65)))
+        window_height = max(620, min(820, round(screen_height * 0.65)))
+        self.root.geometry(f"{window_width}x{window_height}")
+        self.root.minsize(900, 620)
         self.root.configure(bg=ui.BRANCO)
         self._setup_styles()
 
@@ -418,7 +421,7 @@ class AuditoriaApp:
         ui.stripe(self.root).pack(fill=X)
         header = Frame(self.root, bg=ui.FUNDO_CLARO)
         header.pack(fill=X)
-        self.logo = Canvas(header, height=82, bg=ui.FUNDO_CLARO, highlightthickness=0)
+        self.logo = Canvas(header, height=68, bg=ui.FUNDO_CLARO, highlightthickness=0)
         self.logo.pack(fill=X)
         self.logo.bind("<Configure>", lambda _event: self._draw_logo())
         ui.separator(self.root, height=4).pack(fill=X)
@@ -439,7 +442,7 @@ class AuditoriaApp:
         ui.separator(self.root, height=3).pack(fill=X)
 
         self.status = StringVar(value="")
-        status_label = Label(
+        status_label = ui.SelectableLabel(
             self.root, textvariable=self.status, anchor="w", padx=14, pady=4,
             bg=ui.BRANCO, fg=ui.AZUL, font=(ui.FONTE, -12),
         )
@@ -459,20 +462,20 @@ class AuditoriaApp:
         canvas = self.logo
         canvas.delete("all")
         center = canvas.winfo_width() / 2
-        regular = tkfont.Font(family=ui.FONTE_LOGO, size=-38, weight="bold")
-        slanted = tkfont.Font(family=ui.FONTE_LOGO, size=-38, weight="bold", slant="italic")
+        regular = tkfont.Font(family=ui.FONTE_LOGO, size=-34, weight="bold")
+        slanted = tkfont.Font(family=ui.FONTE_LOGO, size=-34, weight="bold", slant="italic")
         parts = (("MAGA", regular, ui.AZUL), ("Z", slanted, ui.VERMELHO), ("AN", regular, ui.AZUL))
         letters = [(letter, font, color) for text, font, color in parts for letter in text]
         x = center - sum(font.measure(letter) + 2 for letter, font, _ in letters) / 2
         for letter, font, color in letters:
-            canvas.create_text(x, 34, text=letter, font=font, fill=color, anchor="w")
+            canvas.create_text(x, 28, text=letter, font=font, fill=color, anchor="w")
             x += font.measure(letter) + 2
 
         store = " ".join(str(self.config.get("loja") or DEFAULT_CONFIG["loja"]).upper())
         font = tkfont.Font(family=ui.FONTE, size=-11, weight="bold")
         half = font.measure(store) / 2 + 16
-        ui.rounded_rect(canvas, center - half, 59, center + half, 76, 9, "#e9ecf4")
-        canvas.create_text(center, 67, text=store, font=font, fill=ui.AZUL)
+        ui.rounded_rect(canvas, center - half, 48, center + half, 62, 7, "#e9ecf4")
+        canvas.create_text(center, 55, text=store, font=font, fill=ui.AZUL)
 
     def _clear_content(self) -> None:
         for child in self.content.winfo_children():
@@ -530,6 +533,21 @@ class AuditoriaApp:
             for name, width in flexible:
                 tree.column(name, width=max(available * width // total, 40))
 
+        def copy_rows(_event=None):
+            iids = tree.selection()
+            if not iids:
+                focused = tree.focus()
+                iids = (focused,) if focused else ()
+            lines = [
+                "\t".join(str(value) for value in tree.item(iid, "values"))
+                for iid in iids
+            ]
+            if lines:
+                self.root.clipboard_clear()
+                self.root.clipboard_append("\n".join(lines))
+            return "break"
+
+        tree.bind("<Control-c>", copy_rows)
         tree.bind("<Configure>", fit_columns)
 
         empty = Canvas(area, height=160, bg=ui.BRANCO, highlightthickness=0)
@@ -756,17 +774,17 @@ class AuditoriaApp:
         )
         box.pack(side=RIGHT, pady=(0, 12))
         label_style = {"bg": "#eff3fb", "fg": ui.AZUL, "font": (ui.FONTE, -12, "bold")}
-        Label(box, text="Bipar (EAN ou Código):", **label_style).pack(side=LEFT)
+        ui.SelectableLabel(box, text="Bipar (EAN ou Código):", **label_style).pack(side=LEFT)
         self.scan_entry = ui.Field(box, width=264, size=14)
         self.scan_entry.pack(side=LEFT, padx=(5, 7))
-        Label(box, text="Qtd:", **label_style).pack(side=LEFT)
+        ui.SelectableLabel(box, text="Qtd:", **label_style).pack(side=LEFT)
         self.scan_quantity = ui.Field(box, width=62, justify="center", size=14)
         self.scan_quantity.set("1")
         self.scan_quantity.pack(side=LEFT, padx=(5, 0))
         for field in (self.scan_entry, self.scan_quantity):
             field.entry.bind("<Return>", self.register_scans)
         self._scan_message = StringVar()
-        Label(
+        ui.SelectableLabel(
             entry_row, textvariable=self._scan_message, bg=ui.BRANCO, fg=ui.VERDE, font=(ui.FONTE, -12, "bold")
         ).pack(side=LEFT, pady=(0, 12))
         ui.separator(self.content).pack(fill=X)
@@ -962,7 +980,7 @@ class AuditoriaApp:
             placeholder="Pesquisar por EAN, código, descrição ou observação... (Ctrl+F)",
         )
         self.search_field.pack(side=LEFT)
-        Label(
+        ui.SelectableLabel(
             search_row, text="Atalho:  Ctrl + F  para pesquisar  •  Esc  para limpar",
             bg=ui.FUNDO_CLARO, fg=ui.CINZA, font=(ui.FONTE, -11, "italic"),
         ).pack(side=LEFT, padx=12)
@@ -973,7 +991,7 @@ class AuditoriaApp:
 
         title_row = Frame(self.content, bg=ui.FUNDO_CLARO, padx=26, pady=8)
         title_row.pack(fill=X)
-        Label(
+        ui.SelectableLabel(
             title_row, text=report_title(str(self.config.get("loja") or DEFAULT_CONFIG["loja"])),
             bg=ui.FUNDO_CLARO, fg="#c9c9c9", font=(ui.FONTE, -30, "bold"),
         ).pack(side=LEFT)
@@ -1259,7 +1277,7 @@ class AuditoriaApp:
         )
         delete_button.set_enabled(False)
         delete_button.pack(side=LEFT, padx=(0, 14))
-        self.bank_info = Label(bar, bg=ui.BRANCO, fg=ui.AZUL, font=(ui.FONTE, -12), justify="right")
+        self.bank_info = ui.SelectableLabel(bar, bg=ui.BRANCO, fg=ui.AZUL, font=(ui.FONTE, -12), justify="right")
         self.bank_info.pack(side=RIGHT)
         self.search_field = ui.Field(
             bar, self.bank_search, width=240, radius=16, icon=True, size=12,
@@ -1366,14 +1384,14 @@ class AuditoriaApp:
         }
         entries = []
         for row, (label, variable) in enumerate(variables.items()):
-            Label(frame, text=label, bg=ui.BRANCO, fg=ui.AZUL, font=(ui.FONTE, -13, "bold")).grid(
+            ui.SelectableLabel(frame, text=label, bg=ui.BRANCO, fg=ui.AZUL, font=(ui.FONTE, -13, "bold")).grid(
                 row=row, column=0, sticky="w", pady=3
             )
             field = ui.Field(frame, variable, width=330)
             field.grid(row=row, column=1, padx=(12, 0), pady=3)
             entries.append(field.entry)
         error_text = StringVar()
-        Label(frame, textvariable=error_text, bg=ui.BRANCO, fg=ui.VERMELHO, font=(ui.FONTE, -12)).grid(
+        ui.SelectableLabel(frame, textvariable=error_text, bg=ui.BRANCO, fg=ui.VERMELHO, font=(ui.FONTE, -12)).grid(
             row=len(variables), column=0, columnspan=2, sticky="w"
         )
         buttons = Frame(frame, bg=ui.BRANCO)
@@ -1485,16 +1503,16 @@ class AuditoriaApp:
         card = Frame(background, bg=ui.BRANCO)
         body = Frame(card, bg=ui.BRANCO, padx=36)
         body.pack(fill=BOTH, expand=True, pady=(20, 8))
-        Label(
+        ui.SelectableLabel(
             body, text="\u2009".join("CONFIGURAÇÕES"), bg=ui.BRANCO, fg=ui.AZUL, font=(ui.FONTE, -22, "bold")
         ).pack()
         Frame(body, bg=ui.VERMELHO, width=60, height=3).pack(pady=(8, 20))
 
         label_style = {"bg": ui.BRANCO, "fg": ui.AZUL, "font": (ui.FONTE, -13, "bold")}
-        Label(body, text="Arquivo do banco de produtos (.txt):", **label_style).pack(anchor="w")
+        ui.SelectableLabel(body, text="Arquivo do banco de produtos (.txt):", **label_style).pack(anchor="w")
         hint = Frame(body, bg="#2b7edb")
         hint.pack(fill=X, pady=(5, 8))
-        Label(
+        ui.SelectableLabel(
             hint, text='Formato: EAN|Código|Descrição|Qtd (aceita colunas vazias e "1,000")',
             bg=ui.FUNDO_CLARO, fg="#6b7689", font=(ui.FONTE, -11, "italic"), anchor="w", padx=10, pady=5,
         ).pack(fill=X, padx=(3, 0))
@@ -1504,14 +1522,14 @@ class AuditoriaApp:
         ui.Button(path_bar, "SELECIONAR...", self.choose_bank_file).pack(side=RIGHT, padx=(6, 0))
         ui.Field(path_bar, self.config_path, width=300, height=39).pack(side=LEFT, fill=X, expand=True)
 
-        Label(body, text="Nome da loja:", **label_style).pack(anchor="w")
+        ui.SelectableLabel(body, text="Nome da loja:", **label_style).pack(anchor="w")
         self.config_store = StringVar(value=str(self.config.get("loja") or ""))
         ui.Field(body, self.config_store, width=300, height=39).pack(fill=X, pady=(5, 20))
         ui.Button(
             body, "SALVAR CONFIGURAÇÕES", self.save_config, kind="verde", height=38, padx=33, size=13
         ).pack()
         self.config_status = StringVar(value="")
-        Label(
+        ui.SelectableLabel(
             body, textvariable=self.config_status, bg=ui.BRANCO, fg=ui.AZUL, font=(ui.FONTE, -12),
             wraplength=600,
         ).pack(pady=(8, 0))
