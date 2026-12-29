@@ -273,11 +273,11 @@ class SelectableLabel(Text):
         kwargs.pop("anchor", None)
         kwargs.pop("padx", None)
         kwargs.pop("pady", None)
+        kwargs.pop("justify", None)
         wraplength = kwargs.pop("wraplength", None)
         bg = kwargs.pop("bg", BRANCO)
         fg = kwargs.pop("fg", AZUL)
         font = kwargs.pop("font", (FONTE, -12))
-        justify = kwargs.pop("justify", "left")
         super().__init__(
             parent,
             bg=bg,
@@ -290,7 +290,6 @@ class SelectableLabel(Text):
             wrap="word" if wraplength else "none",
             cursor="xterm",
             takefocus=False,
-            justify=justify,
             padx=0,
             pady=0,
             **kwargs,
