@@ -55,6 +55,13 @@ REPORT_FIELDS = (
     "status",
     "obs",
 )
+REPORT_FILTER_BUTTONS = (
+    ("sobra", "laranja"),
+    ("falta", "vermelho_vivo"),
+    ("ok", "verde"),
+    ("não bipado", "azul"),
+    ("todos", "azul"),
+)
 WEEKDAYS = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
 MONTHS = (
     "janeiro", "fevereiro", "março", "abril", "maio", "junho",
@@ -934,13 +941,7 @@ class AuditoriaApp:
         ui.Button(bar, "SALVAR", self.save_report_dialog, kind="vermelho", icon="salvar").pack(side=LEFT)
         Frame(bar, bg=ui.LINHA, width=2, height=30).pack(side=LEFT, padx=10)
         self.filter_buttons = {}
-        for status, kind in (
-            ("sobra", "laranja"),
-            ("falta", "vermelho_vivo"),
-            ("ok", "verde"),
-            ("não bipado", "azul"),
-            ("todos", "azul"),
-        ):
+        for status, kind in REPORT_FILTER_BUTTONS:
             button = ui.Button(
                 bar,
                 status.upper(),
@@ -1145,6 +1146,16 @@ class AuditoriaApp:
             alignment=TA_LEFT,
         )
         cell_style = ParagraphStyle("Cell", parent=styles["BodyText"], fontSize=7, leading=8)
+        status_styles = {
+            status: ParagraphStyle(
+                f"ReportStatus-{status}",
+                parent=cell_style,
+                fontName="Helvetica-Bold",
+                textColor=colors.HexColor(ui.mix(ui.CORES_BOTAO[kind][1], "#000000", 0.25)),
+            )
+            for status, kind in REPORT_FILTER_BUTTONS
+            if status != "todos"
+        }
         story = [
             Paragraph("AUDITORIA MAGAZAN", title_style),
             Paragraph(escape(str(self.config.get("loja") or DEFAULT_CONFIG["loja"])), styles["Normal"]),
@@ -1159,9 +1170,13 @@ class AuditoriaApp:
         headers = ("Código", "EAN", "Descrição", "Qtd. Digt", "Qtd. RMS", "Diverg.", "Status", "OBS.")
         data = [headers]
         for row in rows:
+            status_style = status_styles.get(str(row.get("status", "")).casefold(), cell_style)
             data.append(
                 [
-                    Paragraph(escape(str(row.get(field, ""))), cell_style)
+                    Paragraph(
+                        escape(str(row.get(field, ""))),
+                        status_style if field == "status" else cell_style,
+                    )
                     for field in REPORT_FIELDS
                 ]
             )
@@ -1174,10 +1189,21 @@ class AuditoriaApp:
             ("ALIGN", (0, 0), (-1, -1), "CENTER"),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#d4dae5")),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), (colors.white, colors.HexColor("#f4f6fb"))),
             ("LEFTPADDING", (0, 0), (-1, -1), 3),
             ("RIGHTPADDING", (0, 0), (-1, -1), 3),
         ]
+        status_button_kinds = dict(REPORT_FILTER_BUTTONS)
+        for table_row, row in enumerate(rows, start=1):
+            status = str(row.get("status", "")).casefold()
+            kind = status_button_kinds.get(status)
+            row_color = (
+                ui.mix(ui.CORES_BOTAO[kind][1], ui.BRANCO, 0.9)
+                if kind and status != "todos"
+                else ("#ffffff" if table_row % 2 else "#f4f6fb")
+            )
+            table_style.append(
+                ("BACKGROUND", (0, table_row), (-1, table_row), colors.HexColor(row_color))
+            )
         table.setStyle(TableStyle(table_style))
         story.append(table)
         path.parent.mkdir(parents=True, exist_ok=True)

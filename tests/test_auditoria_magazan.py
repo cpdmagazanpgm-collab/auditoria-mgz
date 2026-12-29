@@ -106,6 +106,39 @@ class ReportTests(unittest.TestCase):
             app.create_pdf(path, app.report)
             self.assertTrue(path.read_bytes().startswith(b"%PDF-"))
 
+    def test_pdf_rows_use_their_report_filter_colors(self):
+        from reportlab.lib.colors import HexColor
+
+        statuses = ("sobra", "falta", "ok", "não bipado")
+        rows = [{"status": status} for status in statuses]
+        app = object.__new__(AuditoriaApp)
+        app.config = {"loja": "LOJA 36 - PARAGOMINAS"}
+        app.report = rows
+
+        with tempfile.TemporaryDirectory() as directory:
+            with (
+                patch("reportlab.platypus.TableStyle", side_effect=lambda commands: commands) as make_table_style,
+                patch("reportlab.platypus.Table") as table,
+                patch("reportlab.platypus.SimpleDocTemplate"),
+            ):
+                app.create_pdf(Path(directory) / "relatorio.pdf", rows)
+
+        style_commands = make_table_style.call_args.args[0]
+        row_backgrounds = {
+            command[1][1]: command[3]
+            for command in style_commands
+            if command[0] == "BACKGROUND" and command[1][0] == 0 and command[2][0] == -1
+        }
+        table_rows = table.call_args.args[0]
+        button_kinds = dict(app_module.REPORT_FILTER_BUTTONS)
+
+        for row_number, status in enumerate(statuses, start=1):
+            color = app_module.ui.CORES_BOTAO[button_kinds[status]][1]
+            expected_background = HexColor(app_module.ui.mix(color, app_module.ui.BRANCO, 0.9))
+            self.assertEqual(row_backgrounds[row_number].hexval(), expected_background.hexval())
+            expected_text = HexColor(app_module.ui.mix(color, "#000000", 0.25))
+            self.assertEqual(table_rows[row_number][6].style.textColor.hexval(), expected_text.hexval())
+
     def test_print_report_opens_pdf_when_print_verb_is_unavailable(self):
         class NoPrintVerbError(OSError):
             winerror = 1155
