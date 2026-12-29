@@ -137,6 +137,7 @@ class ReportTests(unittest.TestCase):
             expected_background = HexColor(app_module.ui.mix(color, app_module.ui.BRANCO, 0.9))
             self.assertEqual(row_backgrounds[row_number].hexval(), expected_background.hexval())
             expected_text = HexColor(app_module.ui.mix(color, "#000000", 0.25))
+            self.assertEqual(table_rows[row_number][2].style.textColor.hexval(), expected_text.hexval())
             self.assertEqual(table_rows[row_number][6].style.textColor.hexval(), expected_text.hexval())
 
     def test_print_report_opens_pdf_when_print_verb_is_unavailable(self):

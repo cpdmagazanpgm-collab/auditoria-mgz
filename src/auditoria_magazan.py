@@ -1175,7 +1175,7 @@ class AuditoriaApp:
                 [
                     Paragraph(
                         escape(str(row.get(field, ""))),
-                        status_style if field == "status" else cell_style,
+                        status_style if field in ("status", "descricao") else cell_style,
                     )
                     for field in REPORT_FIELDS
                 ]

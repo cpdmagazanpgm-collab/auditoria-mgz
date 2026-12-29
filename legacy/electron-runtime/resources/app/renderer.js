@@ -1138,11 +1138,13 @@ function montarHtmlRelatorio(lista) {
 
   const linhasPartes = [];
   for (const r of lista) {
+    const corDescricao = corMap[r.status] || corMap.todos;
+    const slugStatus = String(r.status || '').replace(/\s+/g, '-');
     linhasPartes.push(`
     <tr>
       <td>${escapeHtml(r.codigo)}</td>
       <td>${escapeHtml(r.ean)}</td>
-      <td style="text-align:left">${escapeHtml(r.descricao)}</td>
+      <td class="d-${escapeHtml(slugStatus)}" style="text-align:left;color:${corDescricao};font-weight:700">${escapeHtml(r.descricao)}</td>
       <td>${r.qtd_dig}</td>
       <td>${r.qtd_rms}</td>
       <td>${r.divergencia}</td>
