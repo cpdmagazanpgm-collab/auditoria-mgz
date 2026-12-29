@@ -217,7 +217,7 @@ class MenuButton(Canvas):
         font = tkfont.Font(family=FONTE, size=-11, weight="bold")
         width = max(72, max(font.measure(part) for part in text.split("\n")) + 10)
         super().__init__(
-            parent, width=width, height=96, bg=parent.cget("bg"),
+            parent, width=width, height=76, bg=parent.cget("bg"),
             highlightthickness=0, borderwidth=0, takefocus=1, cursor="hand2",
         )
         self.text, self.icon, self.command, self.kind, self.font = text, icon, command, kind, font
@@ -255,12 +255,12 @@ class MenuButton(Canvas):
         if self.focus_displayof() is self:
             border = AZUL
         left = (self.tile_width - 66) // 2
-        rounded_rect(self, left, 6, left + 66, 64, 10, "#c3d0ea")
-        rounded_rect(self, left, 3, left + 66, 59, 10, top, bottom, outline=border)
+        rounded_rect(self, left, 4, left + 66, 49, 8, "#c3d0ea")
+        rounded_rect(self, left, 2, left + 66, 44, 8, top, bottom, outline=border)
         color = AZUL if self.enabled else "#8b9abb"
-        draw_icon(self, self.icon, left + 33, 31, 30, color)
+        draw_icon(self, self.icon, left + 33, 23, 24, color)
         self.create_text(
-            self.tile_width / 2, 66, text=self.text, anchor="n", justify="center",
+            self.tile_width / 2, 50, text=self.text, anchor="n", justify="center",
             fill=color, font=self.font,
         )
 

@@ -418,12 +418,12 @@ class AuditoriaApp:
         ui.stripe(self.root).pack(fill=X)
         header = Frame(self.root, bg=ui.FUNDO_CLARO)
         header.pack(fill=X)
-        self.logo = Canvas(header, height=112, bg=ui.FUNDO_CLARO, highlightthickness=0)
+        self.logo = Canvas(header, height=82, bg=ui.FUNDO_CLARO, highlightthickness=0)
         self.logo.pack(fill=X)
         self.logo.bind("<Configure>", lambda _event: self._draw_logo())
         ui.separator(self.root, height=4).pack(fill=X)
 
-        toolbar = Frame(self.root, bg=ui.BRANCO, padx=30, pady=11)
+        toolbar = Frame(self.root, bg=ui.BRANCO, padx=30, pady=5)
         toolbar.pack(fill=X)
         for label, icon, command in (
             ("COLETAR\nPRODUTOS", "coletar", self.show_scans),
@@ -459,20 +459,20 @@ class AuditoriaApp:
         canvas = self.logo
         canvas.delete("all")
         center = canvas.winfo_width() / 2
-        regular = tkfont.Font(family=ui.FONTE_LOGO, size=-44, weight="bold")
-        slanted = tkfont.Font(family=ui.FONTE_LOGO, size=-44, weight="bold", slant="italic")
+        regular = tkfont.Font(family=ui.FONTE_LOGO, size=-38, weight="bold")
+        slanted = tkfont.Font(family=ui.FONTE_LOGO, size=-38, weight="bold", slant="italic")
         parts = (("MAGA", regular, ui.AZUL), ("Z", slanted, ui.VERMELHO), ("AN", regular, ui.AZUL))
         letters = [(letter, font, color) for text, font, color in parts for letter in text]
         x = center - sum(font.measure(letter) + 2 for letter, font, _ in letters) / 2
         for letter, font, color in letters:
-            canvas.create_text(x, 44, text=letter, font=font, fill=color, anchor="w")
+            canvas.create_text(x, 34, text=letter, font=font, fill=color, anchor="w")
             x += font.measure(letter) + 2
 
         store = " ".join(str(self.config.get("loja") or DEFAULT_CONFIG["loja"]).upper())
         font = tkfont.Font(family=ui.FONTE, size=-11, weight="bold")
         half = font.measure(store) / 2 + 16
-        ui.rounded_rect(canvas, center - half, 79, center + half, 103, 12, "#e9ecf4")
-        canvas.create_text(center, 91, text=store, font=font, fill=ui.AZUL)
+        ui.rounded_rect(canvas, center - half, 59, center + half, 76, 9, "#e9ecf4")
+        canvas.create_text(center, 67, text=store, font=font, fill=ui.AZUL)
 
     def _clear_content(self) -> None:
         for child in self.content.winfo_children():
